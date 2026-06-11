@@ -12,7 +12,9 @@ improved where cheap — on one non-negotiable basis:
 > call.**
 
 UI buttons and MCP tools call the same handlers. The human clicks; the agent
-calls; one implementation underneath. The agent-facing distribution lives in
+calls; one implementation underneath. Windows had its PowerShell moment —
+every GUI action became a cmdlet and the GUI became one caller. This is
+ours. The agent-facing distribution lives in
 [winbit32MCP](https://github.com/FungeLLC/winbit32MCP); the embeddable
 wallet engine is `@winbit32/wallet-kit`.
 
