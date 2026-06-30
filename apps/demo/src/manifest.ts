@@ -1,0 +1,131 @@
+/**
+ * @fileoverview The demo app manifest — the four classic apps and the commands
+ * each contributes to the bus. Registering this manifest is the whole wiring:
+ * every command here becomes (a) callable from its window's UI via `run`, and
+ * (b) an MCP tool via `toToolDescriptors`. One handler, two callers.
+ *
+ * Built by a factory (not an exported array) so callers pass it explicitly.
+ */
+
+import type { Manifest } from '@winbit32/desktop';
+
+import { Calculator } from './apps/Calculator.js';
+import { Clock } from './apps/Clock.js';
+import { Notepad } from './apps/Notepad.js';
+import { Paint } from './apps/Paint.js';
+import { evaluate } from './apps/calc/evaluate.js';
+
+interface NotepadStats {
+	characters: number;
+	words: number;
+	lines: number;
+}
+
+/** Pure text statistics — shared by the `notepad_stats` command. */
+const textStats = (text: string): NotepadStats => {
+	const trimmed = text.trim();
+	return {
+		characters: text.length,
+		words: trimmed === '' ? 0 : trimmed.split(/\s+/).length,
+		lines: text === '' ? 0 : text.split('\n').length,
+	};
+};
+
+/** A random 6-digit hex colour, e.g. `#3fa9c2`. */
+const randomColour = (): string =>
+	`#${Math.floor(Math.random() * 0x1000000)
+		.toString(16)
+		.padStart(6, '0')}`;
+
+/** The current local date/time, as the `clock_now` command returns it. */
+const clockNow = (): { iso: string; time: string; date: string } => {
+	const date = new Date();
+	return {
+		iso: date.toISOString(),
+		time: date.toLocaleTimeString(),
+		date: date.toLocaleDateString(undefined, {
+			weekday: 'long',
+			year: 'numeric',
+			month: 'long',
+			day: 'numeric',
+		}),
+	};
+};
+
+/** Build the demo manifest. */
+export const createManifest = (): Manifest => [
+	{
+		progName: 'notepad.exe',
+		title: 'Notepad',
+		icon: '📝',
+		component: Notepad,
+		initialPosition: { x: 'auto', y: 'auto', width: 440, height: 320 },
+		commands: [
+			{
+				name: 'notepad_stats',
+				title: 'Notepad: Text Statistics',
+				description: 'Count the characters, words and lines in the given text.',
+				app: 'notepad.exe',
+				custody: 'none',
+				params: { text: { type: 'string', description: 'The text to measure', required: true } },
+				example: { args: { text: 'hello world' }, does: 'returns { characters: 11, words: 2, lines: 1 }' },
+				handler: ({ text }) => textStats(String(text ?? '')),
+			},
+		],
+	},
+	{
+		progName: 'clock.exe',
+		title: 'Clock',
+		icon: '🕒',
+		component: Clock,
+		initialPosition: { x: 'auto', y: 'auto', width: 300, height: 220 },
+		commands: [
+			{
+				name: 'clock_now',
+				title: 'Clock: Current Time',
+				description: 'Return the current local date and time (iso, time and date strings).',
+				app: 'clock.exe',
+				custody: 'none',
+				params: {},
+				handler: () => clockNow(),
+			},
+		],
+	},
+	{
+		progName: 'calc.exe',
+		title: 'Calculator',
+		icon: '🧮',
+		component: Calculator,
+		initialPosition: { x: 'auto', y: 'auto', width: 248, height: 320 },
+		commands: [
+			{
+				name: 'calc_evaluate',
+				title: 'Calculator: Evaluate',
+				description: 'Evaluate an arithmetic expression (+ - * / and parentheses) and return the numeric result.',
+				app: 'calc.exe',
+				custody: 'none',
+				params: { expression: { type: 'string', description: 'e.g. "2 * (3 + 4)"', required: true } },
+				example: { args: { expression: '2 * (3 + 4)' }, does: 'returns 14' },
+				handler: ({ expression }) => evaluate(String(expression ?? '')),
+			},
+		],
+	},
+	{
+		progName: 'paint.exe',
+		title: 'Paint',
+		icon: '🎨',
+		component: Paint,
+		initialPosition: { x: 'auto', y: 'auto', width: 600, height: 430 },
+		commands: [
+			{
+				name: 'paint_random_colour',
+				title: 'Paint: Random Colour',
+				description: 'Return a random hex colour string, e.g. "#3fa9c2".',
+				app: 'paint.exe',
+				custody: 'none',
+				params: {},
+				handler: () => randomColour(),
+			},
+		],
+	},
+];

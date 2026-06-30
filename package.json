@@ -12,13 +12,15 @@
 	},
 	"type": "module",
 	"workspaces": [
-		"packages/*"
+		"packages/*",
+		"apps/*"
 	],
 	"engines": {
 		"node": ">=18"
 	},
 	"scripts": {
 		"build": "npm run build --workspaces --if-present",
+		"dev": "npm run dev --workspace @winbit32/demo",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"typecheck": "tsc -b",

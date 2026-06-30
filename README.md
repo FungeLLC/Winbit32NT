@@ -41,11 +41,13 @@ wallet engine is `@winbit32/wallet-kit`.
 ```
 packages/
   command-bus/   @winbit32/command-bus — the command kernel (this is the core)
+  desktop/       @winbit32/desktop — the window system + retro chrome
+apps/
+  demo/          @winbit32/demo — runnable desktop with the classic apps
 ```
 
-More packages land per the roadmap: `@winbit32/desktop` (the window system),
-then the apps, copied over one at a time. Each app contributes a command
-module that registers onto the bus.
+More packages land per the roadmap: the apps are copied over one at a time.
+Each app contributes a command module that registers onto the bus.
 
 ## Development
 
@@ -55,20 +57,32 @@ warnings from the toolchain).
 
 ```bash
 npm install         # install workspace dev tooling
-npm test            # vitest run — all packages
+npm test            # vitest run — all packages + apps
 npm run typecheck   # tsc -b (project references)
 npm run build       # emit dist/ for every package
+npm run dev         # run the desktop demo (Vite) at http://localhost:5173
 ```
 
 ## Status
 
-The **command bus has landed** (`@winbit32/command-bus`): the registry, the
-shared validator, the JSON-Schema generator and the MCP adapter, with a
-UI↔MCP parity test proving one handler is reached identically from both
-transports. Next: the `@winbit32/desktop` window system, then the first app
-ports — the Cosigner (already proven standalone at `winbit32.com/cosign`)
-and one trivial app. The migration plan and sequencing live in the original
-repo's [ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
+The **command bus**, the **`@winbit32/desktop` window system** and a
+**runnable demo** have landed:
+
+- `@winbit32/command-bus` — the registry, the shared validator, the JSON-Schema
+  generator and the MCP adapter, with a UI↔MCP parity test proving one handler
+  is reached identically from both transports.
+- `@winbit32/desktop` — a pure window-state model, the app manifest bound to the
+  bus, the React state layer, the WindowManager brain, and the retro chrome
+  (drag / resize / maximise, taskbar, context menu, `MenuBar`, themeable via
+  `@winbit32/desktop/desktop.css`).
+- `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
+  Paint**), proving the windowing and the GUI↔command-bus loop before any
+  crypto. `npm run dev` and click an icon.
+
+Next: agent control of a specific live window, then the first crypto app ports —
+the Cosigner (already proven standalone at `winbit32.com/cosign`) and the
+keyless SecTools. The migration plan and sequencing live in the original repo's
+[ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
 
 ## Licence
 

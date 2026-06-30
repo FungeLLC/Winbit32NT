@@ -17,7 +17,7 @@ export default defineConfig({
 		},
 	},
 	test: {
-		include: ['packages/*/src/**/*.test.{ts,tsx}'],
+		include: ['packages/*/src/**/*.test.{ts,tsx}', 'apps/*/src/**/*.test.{ts,tsx}'],
 		// Default to Node; React component suites opt into jsdom per-file with
 		// a `// @vitest-environment jsdom` pragma.
 		environment: 'node',

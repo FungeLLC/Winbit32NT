@@ -1,0 +1,25 @@
+{
+	"name": "@winbit32/demo",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Winbit32NT desktop demo — the classic shake-down apps (Notepad, Clock, Calculator, Paint) proving the windowing and the command bus before any crypto.",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build",
+		"preview": "vite preview",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@winbit32/command-bus": "^0.0.1",
+		"@winbit32/desktop": "^0.0.1",
+		"react": "^18.3.1",
+		"react-dom": "^18.3.1"
+	},
+	"devDependencies": {
+		"@types/node": "^22.20.0",
+		"@vitejs/plugin-react": "^6.0.3",
+		"typescript": "^6.0.3",
+		"vite": "^8.0.16"
+	}
+}

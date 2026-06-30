@@ -79,14 +79,45 @@ layers (each its own commit, all tested):
    minimise/maximise/tile/context-menu + default-open + the global
    `requestOpenWindow` event. Vault coupling replaced by `onWindowOpen`/
    `onWindowClose` lifecycle callbacks.
-5. **Window chrome** (`shell/WindowManager.tsx`) — minimal, self-contained
-   (inline layout + `wb-*` class hooks): frames, taskbar, context menu. Window
-   components get `run` (the bus). An integration test proves a window button
-   and `toToolDescriptors` reach the same handler.
+5. **Window chrome** (`shell/WindowManager.tsx`, `shell/MenuBar.tsx`,
+   `shell/geometry.ts`) — self-contained (inline layout + `wb-*` class hooks):
+   draggable / resizable / double-click-maximise frames, taskbar, context menu,
+   a desktop **background layer** (`children`) for launcher icons, and the
+   composable `MenuBar`. Window components get `run` (the bus). An integration
+   test proves a window button and `toToolDescriptors` reach the same handler.
+   A default retro theme ships at `@winbit32/desktop/desktop.css`.
 
-69 desktop tests (state/manifest/hooks/brain/integration). React is a peer dep
-(`^18.2 || ^19`); jsdom + testing-library + @vitejs/plugin-react for the React
-suites; vitest aliases `@winbit32/*` to source.
+78 desktop tests (state/manifest/hooks/brain/integration/geometry/menubar).
+React is a peer dep (`^18.2 || ^19`); jsdom + testing-library +
+@vitejs/plugin-react for the React suites; vitest aliases `@winbit32/*` to
+source.
+
+## The demo (landed)
+
+`apps/demo` — a runnable Vite app that mounts `<WindowManager>` with four
+classic shake-down apps, **before any crypto**, exactly as the original
+WINBIT32 desktop was first proven:
+
+- **Notepad** — textarea backed by isolated state (survives minimise). Menu
+  drives the bus: `notepad_stats` (word count) and `clock_now` (insert
+  date/time, i.e. one app calling another app's command). `File → New` opens a
+  second instance.
+- **Clock** — a live digital clock; "Read via command" fetches the time through
+  `clock_now`, the same handler an agent calls.
+- **Calculator** — button grid whose `=` runs `calc_evaluate`. The evaluator
+  (`apps/calc/evaluate.ts`) is a safe, no-`eval` tokeniser → shunting-yard →
+  RPN; 9 unit tests (precedence, parens, unary, decimals, ÷ glyphs, div-by-zero,
+  malformed input).
+- **Paint** — freehand canvas (pointer drawing inside a draggable/resizable
+  frame — a real windowing stress-test); `paint_random_colour` on the bus.
+
+Launcher icons live on the desktop background and open apps via
+`requestOpenWindow`. The whole manifest is registered with one
+`registerManifestCommands` call, so all four apps' commands are simultaneously
+GUI buttons and MCP tools. Verified in a real browser: all apps work, the
+command loop returns correct values (`2*(3+4)` → 14), drag/resize/maximise/
+minimise/tile work (drag moved a window exactly +160/+110px; resize +90/+70px),
+and there are no console errors. Vite build + `tsc --noEmit` are clean.
 
 ## Decisions log
 
@@ -123,9 +154,19 @@ suites; vitest aliases `@winbit32/*` to source.
 - **Window factory is pure; side-effects live in the shell.** The wait cursor
   and URL hash that the old `createNewWindow` tangled in are the React layer's
   job, keeping the factory testable.
-- **Chrome is minimal + dependency-light first.** The component renders/behaves
-  correctly with inline layout and class hooks; drag/resize
-  (react-draggable/resizable) come as an enhancement, not a blocker.
+- **Drag/resize via plain pointer events — no react-draggable/resizable.** The
+  originals lean on the deprecated `findDOMNode` (React 18 StrictMode warnings)
+  and add deps. NT uses `setPointerCapture` + a tiny tested `geometry.ts`
+  (`clamp`/`clampPosition`/`resizeBox`); the chrome stays dependency-free and
+  the maths is unit-testable even though pointer events are awkward in jsdom.
+- **Apps compose their own `MenuBar`.** The menu is just UI an app renders
+  (typed, click-away), not something the window model owns — keeps the core
+  decoupled and lets each app declare its menu inline next to its handlers.
+- **Stateful apps demonstrate the loop via pure commands first.** The demo's
+  command handlers are pure (calc/stats/clock/colour) so the GUI↔MCP parity is
+  honest and testable. Agent-driving a *specific live window's* state (set the
+  active Notepad's text) is the next pattern (a per-app store passed to both the
+  handlers and the component), deliberately deferred past "basics work".
 
 ## Toolchain notes
 
@@ -135,16 +176,21 @@ suites; vitest aliases `@winbit32/*` to source.
   whenever we want it.
 - `npm audit` shows the esbuild dev-server advisory via Vitest's Vite — it is
   **dev-tooling only**; the published `@winbit32/command-bus` has no deps.
+- Workspaces are `packages/*` **and** `apps/*`. The demo runs on **Vite 8** +
+  `@vitejs/plugin-react` 6 (Node 22), resolving `@winbit32/*` (and the theme
+  CSS sub-path) to source via a Vite alias array — no build step to develop.
+  Root `npm run dev` starts the demo; the calc evaluator test runs in the root
+  vitest (`apps/*/src/**` is in the include glob).
 
 ## Next
 
-1. **Window chrome polish** — drag (react-draggable) + resize
-   (react-resizable), MenuBar rendering, and a default retro stylesheet for the
-   `wb-*` hooks. The brain/contracts are already in place.
-2. **Runnable demo** — a tiny Vite app mounting `<WindowManager>` with a couple
-   of apps so the desktop can be clicked (the loop is already proven by tests).
-3. **First app ports** — Cosigner (self-contained, proven standalone) + one
+1. **Live-window agent control** — the per-app store pattern so a command can
+   drive a *specific open window* (e.g. set the active Notepad's text), the
+   honest next step past the demo's pure commands.
+2. **First app ports** — Cosigner (self-contained, proven standalone) + one
    trivial app; each registers its commands on the bus.
-4. **SecTools command modules** (phrase + Shamir — local, keyless) to mirror
+3. **SecTools command modules** (phrase + Shamir — local, keyless) to mirror
    the live `winbit32_*` tools and validate the end-to-end UI↔MCP loop against
    `winbit32MCP`.
+4. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
+   published consumers get `@winbit32/desktop/desktop.css` without `src`.
