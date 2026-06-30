@@ -14,6 +14,23 @@ export {
 
 export { WindowManager, type WindowManagerProps } from './WindowManager.js';
 
+export {
+	MenuBar,
+	type MenuDef,
+	type MenuEntry,
+	type MenuAction,
+	type MenuSeparator,
+} from './MenuBar.js';
+
+export {
+	clamp,
+	clampPosition,
+	resizeBox,
+	MIN_WINDOW_SIZE,
+	type Size,
+	type Position,
+} from './geometry.js';
+
 export type {
 	WindowControl,
 	WindowComponent,

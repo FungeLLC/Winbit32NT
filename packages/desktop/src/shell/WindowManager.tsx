@@ -1,11 +1,12 @@
 /**
  * @fileoverview The presentational WindowManager — renders the brain
- * (`useWindowManager`): window frames, taskbar and context menu.
+ * (`useWindowManager`): draggable / resizable window frames, a taskbar, a
+ * context menu, and an optional desktop background layer (for launcher icons).
  *
- * Deliberately minimal and self-contained: essential layout is inline so it
- * renders without any CSS import, while `wb-*` class hooks allow full
- * theming. Drag/resize (react-draggable / react-resizable in the original)
- * are a follow-up enhancement; the structure and behaviour are here.
+ * Drag and resize use plain pointer events (no react-draggable /
+ * react-resizable, which lean on the deprecated findDOMNode); the maths lives
+ * in `geometry.ts` and is unit-tested. Essential layout is inline so the
+ * desktop renders without CSS; `wb-*` class hooks carry the theme.
  *
  * Each window component receives {@link WindowComponentProps}, including
  * `run` — the command bus — so a window's buttons invoke the same commands an
@@ -15,7 +16,10 @@
 import {
 	useCallback,
 	useMemo,
+	useRef,
+	useState,
 	type CSSProperties,
+	type PointerEvent as ReactPointerEvent,
 	type ReactNode,
 } from 'react';
 import type { CommandRegistry } from '@winbit32/command-bus';
@@ -27,6 +31,7 @@ import {
 	type ContextMenuAction,
 	type WindowLifecycle,
 } from './useWindowManager.js';
+import { clampPosition, resizeBox, type Position, type Size } from './geometry.js';
 import type {
 	ContextMenuLabels,
 	WindowComponent,
@@ -50,6 +55,8 @@ export interface WindowManagerProps extends WindowLifecycle {
 	className?: string;
 	/** Context-menu labels (defaults to British-English labels). */
 	labels?: ContextMenuLabels;
+	/** Rendered behind the windows — desktop wallpaper / launcher icons. */
+	children?: ReactNode;
 }
 
 const DEFAULT_LABELS: ContextMenuLabels = {
@@ -60,12 +67,12 @@ const DEFAULT_LABELS: ContextMenuLabels = {
 	tile: 'Tile',
 };
 
-const DEFAULT_SIZE = { width: 360, height: 420 } as const;
+const DEFAULT_SIZE: Size = { width: 360, height: 420 };
 
-/** Resolve a window's on-screen box, cascading when placement is `auto`. */
-const resolvePlacement = (window: WindowInstance) => {
+/** Resolve a window's initial box, cascading when placement is `auto`. */
+const resolvePlacement = (window: WindowInstance): Position & Size => {
 	const placement = window.initialPosition;
-	const cascade = 8 + (window.zIndex % 16) * 6;
+	const cascade = 16 + (window.zIndex % 16) * 24;
 	const x = !placement || placement.x === 'auto' ? cascade : placement.x;
 	const y = !placement || placement.y === 'auto' ? cascade : placement.y;
 	return {
@@ -74,6 +81,13 @@ const resolvePlacement = (window: WindowInstance) => {
 		width: placement?.width ?? DEFAULT_SIZE.width,
 		height: placement?.height ?? DEFAULT_SIZE.height,
 	};
+};
+
+/** Read the desktop viewport size from any descendant element. */
+const desktopBounds = (el: HTMLElement | null): Size | null => {
+	const desktop = el?.closest('.wb-desktop') as HTMLElement | null;
+	if (!desktop) return null;
+	return { width: desktop.clientWidth, height: desktop.clientHeight };
 };
 
 interface WindowFrameProps {
@@ -97,7 +111,78 @@ const WindowFrame = ({
 	onContextMenu,
 	children,
 }: WindowFrameProps) => {
-	const placement = resolvePlacement(window);
+	const seed = useMemo(() => resolvePlacement(window), [window.windowId]);
+	const [pos, setPos] = useState<Position>({ x: seed.x, y: seed.y });
+	const [size, setSize] = useState<Size>({ width: seed.width, height: seed.height });
+
+	const dragRef = useRef<{ startX: number; startY: number; origin: Position; bounds: Size | null } | null>(null);
+	const resizeRef = useRef<{ startX: number; startY: number; origin: Size; bounds: Size | null } | null>(null);
+
+	const startDrag = useCallback(
+		(event: ReactPointerEvent<HTMLDivElement>) => {
+			if (window.maximized) return;
+			onFocus();
+			dragRef.current = {
+				startX: event.clientX,
+				startY: event.clientY,
+				origin: pos,
+				bounds: desktopBounds(event.currentTarget),
+			};
+			event.currentTarget.setPointerCapture?.(event.pointerId);
+		},
+		[window.maximized, onFocus, pos],
+	);
+
+	const onDrag = useCallback(
+		(event: ReactPointerEvent<HTMLDivElement>) => {
+			const drag = dragRef.current;
+			if (!drag) return;
+			const next: Position = {
+				x: drag.origin.x + (event.clientX - drag.startX),
+				y: drag.origin.y + (event.clientY - drag.startY),
+			};
+			setPos(drag.bounds ? clampPosition(next, size, drag.bounds) : { x: Math.max(0, next.x), y: Math.max(0, next.y) });
+		},
+		[size],
+	);
+
+	const endDrag = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+		dragRef.current = null;
+		event.currentTarget.releasePointerCapture?.(event.pointerId);
+	}, []);
+
+	const startResize = useCallback(
+		(event: ReactPointerEvent<HTMLDivElement>) => {
+			event.stopPropagation();
+			onFocus();
+			resizeRef.current = {
+				startX: event.clientX,
+				startY: event.clientY,
+				origin: size,
+				bounds: desktopBounds(event.currentTarget),
+			};
+			event.currentTarget.setPointerCapture?.(event.pointerId);
+		},
+		[onFocus, size],
+	);
+
+	const onResize = useCallback(
+		(event: ReactPointerEvent<HTMLDivElement>) => {
+			const resize = resizeRef.current;
+			if (!resize) return;
+			const max = resize.bounds
+				? { width: resize.bounds.width - pos.x, height: resize.bounds.height - pos.y }
+				: undefined;
+			setSize(resizeBox(resize.origin, event.clientX - resize.startX, event.clientY - resize.startY, undefined, max));
+		},
+		[pos.x, pos.y],
+	);
+
+	const endResize = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+		resizeRef.current = null;
+		event.currentTarget.releasePointerCapture?.(event.pointerId);
+	}, []);
+
 	const base: CSSProperties = {
 		position: 'absolute',
 		zIndex: window.zIndex,
@@ -107,7 +192,7 @@ const WindowFrame = ({
 	};
 	const style: CSSProperties = window.maximized
 		? { ...base, inset: 0 }
-		: { ...base, left: placement.x, top: placement.y, width: placement.width, height: placement.height };
+		: { ...base, left: pos.x, top: pos.y, width: size.width, height: size.height };
 
 	const stop = (fn: () => void) => (event: { stopPropagation: () => void }) => {
 		event.stopPropagation();
@@ -116,11 +201,7 @@ const WindowFrame = ({
 
 	return (
 		<div
-			className={[
-				'wb-window',
-				isFront ? 'wb-window--active' : '',
-				window.maximized ? 'wb-window--max' : '',
-			]
+			className={['wb-window', isFront ? 'wb-window--active' : '', window.maximized ? 'wb-window--max' : '']
 				.filter(Boolean)
 				.join(' ')}
 			style={style}
@@ -132,12 +213,19 @@ const WindowFrame = ({
 				onContextMenu({ x: event.clientX, y: event.clientY });
 			}}
 		>
-			<div className="wb-titlebar">
+			<div
+				className="wb-titlebar"
+				onPointerDown={startDrag}
+				onPointerMove={onDrag}
+				onPointerUp={endDrag}
+				onPointerCancel={endDrag}
+				onDoubleClick={onToggleMaximize}
+			>
 				<span className="wb-titlebar__icon" aria-hidden>
 					{String(window.icon ?? '🪟')}
 				</span>
 				<span className="wb-titlebar__title">{window.title}</span>
-				<span className="wb-titlebar__controls">
+				<span className="wb-titlebar__controls" onPointerDown={(event) => event.stopPropagation()}>
 					<button type="button" className="wb-btn wb-btn--min" aria-label="Minimise" onClick={stop(onMinimize)}>
 						_
 					</button>
@@ -149,9 +237,19 @@ const WindowFrame = ({
 					</button>
 				</span>
 			</div>
-			<div className="wb-content" style={{ flex: 1, overflow: 'auto' }}>
+			<div className="wb-content" style={{ flex: 1, overflow: 'auto', position: 'relative' }}>
 				{children}
 			</div>
+			{!window.maximized ? (
+				<div
+					className="wb-resize-handle"
+					aria-hidden
+					onPointerDown={startResize}
+					onPointerMove={onResize}
+					onPointerUp={endResize}
+					onPointerCancel={endResize}
+				/>
+			) : null}
 		</div>
 	);
 };
@@ -217,7 +315,7 @@ const ContextMenu = ({ position, labels, onAction }: ContextMenuProps) => {
 
 /** The desktop. Must be rendered within a `DesktopStateProvider`. */
 export const WindowManager = (props: WindowManagerProps): ReactNode => {
-	const { registry, className, labels, ...options } = props;
+	const { registry, className, labels, children, ...options } = props;
 	const wm = useWindowManager(options);
 
 	const run = useCallback<WindowComponentProps['run']>(
@@ -238,13 +336,16 @@ export const WindowManager = (props: WindowManagerProps): ReactNode => {
 	);
 
 	// Paint back-to-front so explicit z-index and DOM order agree.
-	const ordered = useMemo(
-		() => [...wm.windows].sort((a, b) => a.zIndex - b.zIndex),
-		[wm.windows],
-	);
+	const ordered = useMemo(() => [...wm.windows].sort((a, b) => a.zIndex - b.zIndex), [wm.windows]);
 
 	return (
 		<div className={['wb-desktop', className].filter(Boolean).join(' ')} data-testid="wb-desktop">
+			{children != null ? (
+				<div className="wb-desktop__background" data-testid="wb-desktop-background">
+					{children}
+				</div>
+			) : null}
+
 			{ordered.map((window) => {
 				const Component = window.component as WindowComponent | undefined;
 				const isFront = wm.front?.windowId === window.windowId;

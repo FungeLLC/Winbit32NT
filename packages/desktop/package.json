@@ -17,10 +17,12 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
-		}
+		},
+		"./desktop.css": "./src/styles/desktop.css"
 	},
 	"files": [
 		"dist",
+		"src/styles",
 		"README.md"
 	],
 	"sideEffects": false,

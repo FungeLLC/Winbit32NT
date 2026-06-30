@@ -1,0 +1,280 @@
+/*
+ * @winbit32/desktop — default retro theme for the `wb-*` class hooks.
+ *
+ * A Windows 3.x / 95-flavoured skin. Import once:
+ *   import '@winbit32/desktop/desktop.css';
+ * Everything is opt-in via class names; the components work without it.
+ */
+
+.wb-desktop {
+	--wb-face: #c0c0c0;
+	--wb-face-light: #dfdfdf;
+	--wb-hilite: #ffffff;
+	--wb-shadow: #808080;
+	--wb-dark: #000000;
+	--wb-active: #000080;
+	--wb-active-2: #1084d0;
+	--wb-inactive: #808080;
+	--wb-desktop-bg: #008080;
+	--wb-select: #000080;
+	--wb-select-text: #ffffff;
+
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background: var(--wb-desktop-bg);
+	font-family: Tahoma, 'MS Sans Serif', Geneva, Verdana, sans-serif;
+	font-size: 12px;
+	color: #000;
+	user-select: none;
+}
+
+.wb-desktop__background {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+}
+
+/* ── Classic 3D bevels ──────────────────────────────────────────── */
+.wb-bevel-raised,
+.wb-window,
+.wb-taskbar,
+.wb-contextmenu,
+.wb-menu {
+	box-shadow:
+		inset -1px -1px 0 var(--wb-dark),
+		inset 1px 1px 0 var(--wb-face-light),
+		inset -2px -2px 0 var(--wb-shadow),
+		inset 2px 2px 0 var(--wb-hilite);
+}
+
+/* ── Windows ────────────────────────────────────────────────────── */
+.wb-window {
+	background: var(--wb-face);
+	border: 1px solid var(--wb-dark);
+	padding: 2px;
+	min-width: 120px;
+	min-height: 60px;
+}
+
+.wb-titlebar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 20px;
+	padding: 0 2px 0 3px;
+	background: var(--wb-inactive);
+	color: #d4d0c8;
+	cursor: move;
+	touch-action: none;
+}
+
+.wb-window--active > .wb-titlebar {
+	background: linear-gradient(90deg, var(--wb-active), var(--wb-active-2));
+	color: #fff;
+}
+
+.wb-titlebar__icon {
+	font-size: 12px;
+	line-height: 1;
+}
+
+.wb-titlebar__title {
+	flex: 1;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.wb-titlebar__controls {
+	display: flex;
+	gap: 2px;
+	cursor: default;
+}
+
+.wb-btn {
+	width: 18px;
+	height: 16px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	font-size: 11px;
+	line-height: 1;
+	background: var(--wb-face);
+	border: none;
+	color: #000;
+	box-shadow:
+		inset -1px -1px 0 var(--wb-dark),
+		inset 1px 1px 0 var(--wb-hilite),
+		inset -2px -2px 0 var(--wb-shadow);
+	cursor: pointer;
+}
+
+.wb-btn:active {
+	box-shadow:
+		inset 1px 1px 0 var(--wb-dark),
+		inset -1px -1px 0 var(--wb-hilite),
+		inset 2px 2px 0 var(--wb-shadow);
+}
+
+.wb-content {
+	background: var(--wb-face);
+	margin-top: 2px;
+}
+
+.wb-resize-handle {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 16px;
+	height: 16px;
+	cursor: nwse-resize;
+	touch-action: none;
+}
+
+/* ── Taskbar ────────────────────────────────────────────────────── */
+.wb-taskbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 90000;
+	display: flex;
+	gap: 4px;
+	align-items: center;
+	height: 30px;
+	padding: 3px 4px;
+	background: var(--wb-face);
+}
+
+.wb-taskbar__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	max-width: 160px;
+	padding: 0 8px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	background: var(--wb-face);
+	border: none;
+	font: inherit;
+	cursor: pointer;
+	box-shadow:
+		inset -1px -1px 0 var(--wb-dark),
+		inset 1px 1px 0 var(--wb-hilite),
+		inset -2px -2px 0 var(--wb-shadow),
+		inset 2px 2px 0 var(--wb-face-light);
+}
+
+/* ── Context menu & drop-down menus ─────────────────────────────── */
+.wb-contextmenu,
+.wb-menu {
+	background: var(--wb-face);
+	padding: 2px;
+	min-width: 120px;
+}
+
+.wb-menu {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: 1000;
+}
+
+.wb-contextmenu__item,
+.wb-menu__item {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 3px 18px 3px 10px;
+	background: transparent;
+	border: none;
+	font: inherit;
+	color: #000;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.wb-contextmenu__item:hover,
+.wb-menu__item:hover:not(:disabled) {
+	background: var(--wb-select);
+	color: var(--wb-select-text);
+}
+
+.wb-menu__item:disabled {
+	color: var(--wb-shadow);
+	cursor: default;
+}
+
+.wb-menu__separator {
+	height: 0;
+	margin: 3px 2px;
+	border-top: 1px solid var(--wb-shadow);
+	border-bottom: 1px solid var(--wb-hilite);
+}
+
+/* ── Menu bar ───────────────────────────────────────────────────── */
+.wb-menubar {
+	display: flex;
+	gap: 0;
+	background: var(--wb-face);
+	border-bottom: 1px solid var(--wb-shadow);
+	padding: 1px 2px;
+}
+
+.wb-menubar__group {
+	position: relative;
+}
+
+.wb-menubar__label {
+	padding: 2px 8px;
+	background: transparent;
+	border: none;
+	font: inherit;
+	color: #000;
+	cursor: pointer;
+}
+
+.wb-menubar__label:hover,
+.wb-menubar__label.is-open {
+	background: var(--wb-select);
+	color: var(--wb-select-text);
+}
+
+/* ── Desktop launcher icons (used by the demo) ──────────────────── */
+.wb-deskicon {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	width: 84px;
+	padding: 8px 4px;
+	background: transparent;
+	border: 1px dotted transparent;
+	color: #fff;
+	cursor: pointer;
+	font: inherit;
+	text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.wb-deskicon:hover {
+	border-color: rgba(255, 255, 255, 0.5);
+}
+
+.wb-deskicon:focus-visible {
+	outline: 1px dotted #fff;
+	background: rgba(0, 0, 128, 0.35);
+}
+
+.wb-deskicon__glyph {
+	font-size: 32px;
+	line-height: 1;
+}
+
+.wb-deskicon__label {
+	font-size: 12px;
+}
