@@ -8,6 +8,9 @@
 		"jsx": "react-jsx",
 		"lib": ["ES2022", "DOM", "DOM.Iterable"]
 	},
+	"references": [
+		{ "path": "../command-bus" }
+	],
 	"include": ["src/**/*"],
 	"exclude": ["src/**/__tests__/**", "dist"]
 }

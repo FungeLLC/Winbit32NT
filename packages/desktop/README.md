@@ -6,7 +6,7 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
 
 1. **Window-state model** (landed) — a pure, framework-free reducer + window
    factory + selectors. No React, no DOM, no localStorage. Fully unit-tested.
-2. **App manifest + command-bus binding** (next) — a typed `programs` tree
+2. **App manifest + command-bus binding** (landed) — a typed `programs` tree
    where each window declares its `commands`, registered on
    [`@winbit32/command-bus`](../command-bus) so the desktop and an MCP agent
    share one implementation.
@@ -44,6 +44,27 @@ The reducer is **pure and total** — unknown actions return the same state
 reference, and no action mutates its input. Minimised/closed sets and indexed
 titles are **derived by selectors** (`minimizedWindows`, `frontWindow`,
 `getIndexedTitle`), not stored, removing the old redundant bookkeeping.
+
+## App manifest ↔ command bus
+
+A `Program` is a window-model `ProgramNode` that also declares the
+agent-callable `commands` for its window. Registering a manifest wires the
+whole desktop into the command bus in one call:
+
+```ts
+import { createCommandRegistry, toToolDescriptors } from '@winbit32/command-bus';
+import { registerManifestCommands } from '@winbit32/desktop';
+
+const bus = createCommandRegistry();
+registerManifestCommands(bus, manifest); // each command.app defaults to its progName
+
+bus.list({ app: 'sectools.exe' }); // what the AI titlebar button shows for that window
+await bus.execute('phrase_validate', { phrase }); // the UI path
+toToolDescriptors(bus);            // the MCP path — same handlers
+```
+
+Also exported: `findProgram`, `flattenPrograms`, `programCommands`,
+`collectCommands`.
 
 ### What changed from the original
 
