@@ -18,8 +18,10 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
    focus / minimise / maximise / tile / context-menu, default-program
    opening, and the global open-window event. App coupling (vault scoping) is
    replaced by `onWindowOpen` / `onWindowClose` lifecycle callbacks.
-5. **Window chrome** (next) — the presentational `WindowManager` component,
-   window borders, taskbar and menus that render this brain.
+5. **Window chrome** (landed, minimal) — the presentational `WindowManager`
+   component: window frames, taskbar and context menu. Self-contained
+   (inline layout, `wb-*` class hooks for theming); drag/resize are the next
+   enhancement.
 
 ## Window-state model
 
@@ -120,6 +122,43 @@ requestOpenWindow('cosign.exe');
 ```
 
 `useWindowManager` must be used within a `DesktopStateProvider`.
+
+## Rendering a desktop
+
+The `WindowManager` component renders the brain. Window components receive
+`run` — the command bus — so a button runs the exact command an agent calls:
+
+```tsx
+import { createCommandRegistry } from '@winbit32/command-bus';
+import {
+	DesktopStateProvider,
+	WindowManager,
+	registerManifestCommands,
+	type WindowComponentProps,
+} from '@winbit32/desktop';
+
+const Cosigner = ({ run, window }: WindowComponentProps) => (
+	<button onClick={() => run('cosign_start', {})}>Start ceremony</button>
+);
+
+const manifest = [
+	{ progName: 'cosign.exe', title: 'Cosigner', icon: '🤝', defaultOpen: true,
+	  component: Cosigner,
+	  commands: [{ name: 'cosign_start', title: 'Start', description: '…', params: {}, handler: startCeremony }] },
+];
+
+const bus = createCommandRegistry();
+registerManifestCommands(bus, manifest);
+
+const App = () => (
+	<DesktopStateProvider>
+		<WindowManager programs={manifest} registry={bus} />
+	</DesktopStateProvider>
+);
+```
+
+The same `cosign_start` is now (a) a button in the window, and (b) an MCP tool
+via `toToolDescriptors(bus)` — one handler, two callers. That's the point.
 
 ### What changed from the original
 
