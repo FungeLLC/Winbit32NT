@@ -1,0 +1,37 @@
+{
+	"name": "@winbit32/desktop",
+	"version": "0.0.1",
+	"description": "The Winbit32NT window system: a pure window-state model, a typed app manifest bound to the command bus, and the retro-desktop React shell. Every window's actions are agent-callable commands.",
+	"license": "MIT",
+	"author": "Winbit32",
+	"homepage": "https://winbit32.com",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/FungeLLC/Winbit32NT.git",
+		"directory": "packages/desktop"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"clean": "rm -rf dist"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

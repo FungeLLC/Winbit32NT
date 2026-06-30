@@ -5,7 +5,9 @@ import { defineConfig } from 'vitest/config';
 // kernel is framework-free; UI packages can opt into jsdom locally later.
 export default defineConfig({
 	test: {
-		include: ['packages/*/src/**/*.test.ts'],
+		include: ['packages/*/src/**/*.test.{ts,tsx}'],
+		// Default to Node; React component suites opt into jsdom per-file with
+		// a `// @vitest-environment jsdom` pragma.
 		environment: 'node',
 		clearMocks: true,
 	},

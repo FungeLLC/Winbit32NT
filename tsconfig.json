@@ -1,6 +1,7 @@
 {
 	"files": [],
 	"references": [
-		{ "path": "packages/command-bus" }
+		{ "path": "packages/command-bus" },
+		{ "path": "packages/desktop" }
 	]
 }
