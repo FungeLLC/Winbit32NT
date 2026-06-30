@@ -14,9 +14,12 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
    isolated-state hooks (`useIsolatedState`, `useIsolatedReducer`,
    `useIsolatedRef`, `useArrayState`) every window/app builds on, plus the
    `DesktopStateProvider` that supplies them.
-4. **React desktop shell** (next) — `WindowManager` and the window chrome,
-   decoupled from app-specific services (vault scoping etc. become lifecycle
-   hooks, not imports).
+4. **WindowManager brain** (landed) — `useWindowManager`: open / close /
+   focus / minimise / maximise / tile / context-menu, default-program
+   opening, and the global open-window event. App coupling (vault scoping) is
+   replaced by `onWindowOpen` / `onWindowClose` lifecycle callbacks.
+5. **Window chrome** (next) — the presentational `WindowManager` component,
+   window borders, taskbar and menus that render this brain.
 
 ## Window-state model
 
@@ -92,6 +95,31 @@ setAsFunction?, force?)` signature, so ported apps behave identically. Also
 available: `useIsolatedReducer` (with thunks), `useIsolatedRef`,
 `useArrayState`. `lodash/merge` is gone — content merges via the local
 zero-dep `deepMerge`.
+
+## WindowManager brain
+
+`useWindowManager` drives a desktop's windows. The old vault-scope cleanup
+imports are gone — apps hook `onWindowOpen` / `onWindowClose` instead:
+
+```tsx
+import { DesktopStateProvider, useWindowManager, requestOpenWindow } from '@winbit32/desktop';
+
+const Desktop = () => {
+	const wm = useWindowManager({
+		programs: manifest,
+		onWindowClose: (w) => releaseVaultScope(w.windowId), // app concern, not core
+		onHashChange: (progName) => { location.hash = progName; },
+	});
+	wm.open('cosign.exe');          // open (menu/button path)
+	wm.open('cosign.exe', { reuse: true }); // focus if already open (hash/event path)
+	return /* render wm.windows / wm.minimized / wm.front */ null;
+};
+
+// From anywhere in the tree (no manager handle needed):
+requestOpenWindow('cosign.exe');
+```
+
+`useWindowManager` must be used within a `DesktopStateProvider`.
 
 ### What changed from the original
 
