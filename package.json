@@ -1,0 +1,31 @@
+{
+	"name": "winbit32-nt",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Winbit32NT — the New Technology core of Winbit32: a Vite + npm workspaces monorepo whose kernel makes every desktop action an agent-callable command (our PowerShell moment).",
+	"license": "MIT",
+	"author": "Winbit32",
+	"homepage": "https://winbit32.com",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/FungeLLC/Winbit32NT.git"
+	},
+	"type": "module",
+	"workspaces": [
+		"packages/*"
+	],
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"build": "npm run build --workspaces --if-present",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc -b",
+		"clean": "npm run clean --workspaces --if-present && rm -rf *.tsbuildinfo"
+	},
+	"devDependencies": {
+		"typescript": "^6.0.3",
+		"vitest": "^3.2.6"
+	}
+}

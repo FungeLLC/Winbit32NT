@@ -23,10 +23,12 @@ wallet engine is `@winbit32/wallet-kit`.
 - **Vite + npm workspaces** monorepo (no CRA, no config-overrides surgery).
 - `@winbit32/desktop` — the window system: WindowManager, window/state
   contexts, MenuBar, programs registry.
-- **Command bus** — each app registers commands (name, description, JSON
-  schema, handler). App manifests declare them so the desktop can enumerate
-  them, and the titlebar **AI button** can show a window's MCP tooling to
-  the user.
+- **Command bus** (`@winbit32/command-bus`) — each app registers commands
+  (name, description, parameter schema, handler). App manifests declare them
+  so the desktop can enumerate them, and the titlebar **AI button** can show
+  a window's MCP tooling to the user. The descriptor shape is deliberately
+  identical to `@winbit32/wallet-kit`'s `KitToolDescriptor`, so `winbit32MCP`
+  mounts NT commands with the same code path it already uses for the kit.
 - **No swapkit/doritokit in the core** — exchange/wallet functionality sits
   behind `ExchangeProvider` / `WalletProvider` interfaces; providers load
   lazily on demand.
@@ -34,12 +36,39 @@ wallet engine is `@winbit32/wallet-kit`.
   moves funds round-trips through a human cosigner (QR → cosigner app, or
   the Chrome wallet extension).
 
+## Repository layout
+
+```
+packages/
+  command-bus/   @winbit32/command-bus — the command kernel (this is the core)
+```
+
+More packages land per the roadmap: `@winbit32/desktop` (the window system),
+then the apps, copied over one at a time. Each app contributes a command
+module that registers onto the bus.
+
+## Development
+
+Vite + npm workspaces, [Vitest](https://vitest.dev) for tests, TypeScript
+for the kernel. Node >= 18 (use Node 20/22 to avoid optional-dependency
+warnings from the toolchain).
+
+```bash
+npm install         # install workspace dev tooling
+npm test            # vitest run — all packages
+npm run typecheck   # tsc -b (project references)
+npm run build       # emit dist/ for every package
+```
+
 ## Status
 
-Scaffolding. The migration plan and sequencing live in the original repo's
-[ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
-First ports: the desktop shell and the Cosigner app (already proven
-standalone at `winbit32.com/cosign`).
+The **command bus has landed** (`@winbit32/command-bus`): the registry, the
+shared validator, the JSON-Schema generator and the MCP adapter, with a
+UI↔MCP parity test proving one handler is reached identically from both
+transports. Next: the `@winbit32/desktop` window system, then the first app
+ports — the Cosigner (already proven standalone at `winbit32.com/cosign`)
+and one trivial app. The migration plan and sequencing live in the original
+repo's [ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
 
 ## Licence
 

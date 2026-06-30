@@ -1,0 +1,37 @@
+{
+	"name": "@winbit32/command-bus",
+	"version": "0.0.1",
+	"description": "The Winbit32NT command kernel: register an app capability once (name, schema, handler); the desktop UI and an MCP agent call the same handler. Framework-free, zero runtime deps.",
+	"license": "MIT",
+	"author": "Winbit32",
+	"homepage": "https://winbit32.com",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/FungeLLC/Winbit32NT.git",
+		"directory": "packages/command-bus"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"clean": "rm -rf dist"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
