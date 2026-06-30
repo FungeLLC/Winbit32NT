@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 // Resolve @winbit32/* to TypeScript source so tests run without a build step
@@ -8,6 +9,7 @@ const pkg = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 // One test runner for every workspace package. Tests live beside the source
 // they cover (packages/<pkg>/src/**/__tests__).
 export default defineConfig({
+	plugins: [react()],
 	resolve: {
 		alias: {
 			'@winbit32/command-bus': pkg('./packages/command-bus/src/index.ts'),

@@ -10,7 +10,11 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
    where each window declares its `commands`, registered on
    [`@winbit32/command-bus`](../command-bus) so the desktop and an MCP agent
    share one implementation.
-3. **React desktop shell** (next) — `WindowManager` and the window chrome,
+3. **React state layer** (landed) — the per-window content store and the
+   isolated-state hooks (`useIsolatedState`, `useIsolatedReducer`,
+   `useIsolatedRef`, `useArrayState`) every window/app builds on, plus the
+   `DesktopStateProvider` that supplies them.
+4. **React desktop shell** (next) — `WindowManager` and the window chrome,
    decoupled from app-specific services (vault scoping etc. become lifecycle
    hooks, not imports).
 
@@ -65,6 +69,29 @@ toToolDescriptors(bus);            // the MCP path — same handlers
 
 Also exported: `findProgram`, `flattenPrograms`, `programCommands`,
 `collectCommands`.
+
+## Isolated per-window state
+
+Window content survives minimise/restore (which remount the React subtree).
+Wrap the tree in `DesktopStateProvider` and use the isolated hooks, each keyed
+by `(windowId, key)`:
+
+```tsx
+import { DesktopStateProvider, useIsolatedState } from '@winbit32/desktop';
+
+const NameField = ({ windowId }: { windowId: string }) => {
+	const [name, setName] = useIsolatedState(windowId, 'name', '');
+	return <input value={name} onChange={(e) => setName(e.target.value)} />;
+};
+
+// <DesktopStateProvider> … your desktop … </DesktopStateProvider>
+```
+
+`useIsolatedState`'s setter keeps the original `(value | updater,
+setAsFunction?, force?)` signature, so ported apps behave identically. Also
+available: `useIsolatedReducer` (with thunks), `useIsolatedRef`,
+`useArrayState`. `lodash/merge` is gone — content merges via the local
+zero-dep `deepMerge`.
 
 ### What changed from the original
 
