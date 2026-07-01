@@ -1,30 +1,34 @@
 /*
  * @winbit32/desktop — default retro theme for the `wb-*` class hooks.
  *
- * A Windows 3.x / 95-flavoured skin. Import once:
+ * Windows NT 3.51 / Program Manager era, not 95. The look of an eternal 1994
+ * with the features of today: solid navy title bars (white when inactive),
+ * centred titles, a left control-menu box, ▼/▲ min/max, the grey `#cdcdcd`
+ * window frame and outset/inset buttons. Import once:
  *   import '@winbit32/desktop/desktop.css';
- * Everything is opt-in via class names; the components work without it.
+ * Everything is opt-in via class names; the components work without it. Load
+ * the "Play" web font for the authentic face (a monospace fallback is fine).
  */
 
 .wb-desktop {
-	--wb-face: #c0c0c0;
-	--wb-face-light: #dfdfdf;
-	--wb-hilite: #ffffff;
-	--wb-shadow: #808080;
-	--wb-dark: #000000;
-	--wb-active: #000080;
-	--wb-active-2: #1084d0;
-	--wb-inactive: #808080;
 	--wb-desktop-bg: #008080;
+	--wb-frame: #cdcdcd;
+	--wb-face: #c0c0c0;
+	--wb-line: #000000;
+	--wb-title-active: #000080;
+	--wb-title-active-text: #ffffff;
+	--wb-title-inactive: #ffffff;
+	--wb-title-inactive-text: #000000;
 	--wb-select: #000080;
 	--wb-select-text: #ffffff;
+	--wb-disabled: #808080;
 
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
 	background: var(--wb-desktop-bg);
-	font-family: Tahoma, 'MS Sans Serif', Geneva, Verdana, sans-serif;
-	font-size: 12px;
+	font-family: 'Play', 'FixedSys', Consolas, 'Courier New', monospace;
+	font-size: 13px;
 	color: #000;
 	user-select: none;
 }
@@ -35,93 +39,107 @@
 	z-index: 0;
 }
 
-/* ── Classic 3D bevels ──────────────────────────────────────────── */
-.wb-bevel-raised,
-.wb-window,
-.wb-taskbar,
-.wb-contextmenu,
-.wb-menu {
-	box-shadow:
-		inset -1px -1px 0 var(--wb-dark),
-		inset 1px 1px 0 var(--wb-face-light),
-		inset -2px -2px 0 var(--wb-shadow),
-		inset 2px 2px 0 var(--wb-hilite);
-}
-
 /* ── Windows ────────────────────────────────────────────────────── */
 .wb-window {
-	background: var(--wb-face);
-	border: 1px solid var(--wb-dark);
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
 	padding: 2px;
-	min-width: 120px;
-	min-height: 60px;
+	background: var(--wb-frame);
+	border: 1px solid var(--wb-line);
+}
+
+/* The inner black-outlined white pane (title + content), as NT layered it. */
+.wb-window__inner {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	border: 1px solid var(--wb-line);
+	background: #fff;
+	overflow: hidden;
 }
 
 .wb-titlebar {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	height: 20px;
-	padding: 0 2px 0 3px;
-	background: var(--wb-inactive);
-	color: #d4d0c8;
+	height: 24px;
+	min-height: 24px;
+	background: var(--wb-title-inactive);
+	color: var(--wb-title-inactive-text);
+	border-bottom: 1px solid var(--wb-line);
 	cursor: move;
 	touch-action: none;
 }
 
-.wb-window--active > .wb-titlebar {
-	background: linear-gradient(90deg, var(--wb-active), var(--wb-active-2));
-	color: #fff;
-}
-
-.wb-titlebar__icon {
-	font-size: 12px;
-	line-height: 1;
+.wb-window--active > .wb-window__inner > .wb-titlebar {
+	background: var(--wb-title-active);
+	color: var(--wb-title-active-text);
 }
 
 .wb-titlebar__title {
-	flex: 1;
-	font-weight: 700;
+	flex: 1 1 auto;
+	min-width: 0;
+	text-align: center;
+	font-weight: 500;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	padding: 0 6px;
+	cursor: default;
 }
 
 .wb-titlebar__controls {
 	display: flex;
-	gap: 2px;
-	cursor: default;
+	align-items: center;
+	margin-right: 1px;
 }
 
+/* Classic outset button; presses to inset. */
 .wb-btn {
-	width: 18px;
-	height: 16px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	box-sizing: border-box;
+	width: 20px;
+	height: 18px;
+	margin: 1px;
 	padding: 0;
+	font-family: inherit;
 	font-size: 11px;
 	line-height: 1;
-	background: var(--wb-face);
-	border: none;
 	color: #000;
-	box-shadow:
-		inset -1px -1px 0 var(--wb-dark),
-		inset 1px 1px 0 var(--wb-hilite),
-		inset -2px -2px 0 var(--wb-shadow);
+	background: var(--wb-face);
+	border: 2px outset var(--wb-face);
 	cursor: pointer;
 }
 
 .wb-btn:active {
-	box-shadow:
-		inset 1px 1px 0 var(--wb-dark),
-		inset -1px -1px 0 var(--wb-hilite),
-		inset 2px 2px 0 var(--wb-shadow);
+	border-style: inset;
+}
+
+.wb-btn--sys {
+	font-size: 16px;
+}
+
+/* The modern mash-up: an "AI" (agent access) button in the title bar. */
+.wb-btn--ai {
+	width: auto;
+	padding: 0 4px;
+	font-size: 9px;
+	font-weight: bold;
+	letter-spacing: 0.5px;
 }
 
 .wb-content {
-	background: var(--wb-face);
-	margin-top: 2px;
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	background: #fff;
 }
 
 .wb-resize-handle {
@@ -134,48 +152,114 @@
 	touch-action: none;
 }
 
-/* ── Taskbar ────────────────────────────────────────────────────── */
+/* Agent-access panel dropped from the AI button. */
+.wb-aipanel {
+	position: absolute;
+	top: 24px;
+	right: 2px;
+	z-index: 1000;
+	min-width: 220px;
+	max-width: 340px;
+	max-height: 260px;
+	overflow: auto;
+	padding: 6px 8px;
+	background: #fff;
+	border: 1px solid var(--wb-line);
+	box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+	color: #000;
+	text-align: left;
+	cursor: default;
+	font-size: 11px;
+}
+
+.wb-aipanel__head {
+	font-weight: bold;
+	border-bottom: 1px solid var(--wb-disabled);
+	padding-bottom: 3px;
+	margin-bottom: 4px;
+}
+
+.wb-aipanel__cmd {
+	padding: 3px 0;
+	border-bottom: 1px dotted #ccc;
+}
+
+.wb-aipanel__name {
+	font-weight: bold;
+}
+
+.wb-aipanel__empty {
+	color: var(--wb-disabled);
+}
+
+/* ── Minimised windows — icons on the desktop (no 95 taskbar) ────── */
 .wb-taskbar {
 	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	z-index: 90000;
+	left: 6px;
+	right: 6px;
+	bottom: 4px;
+	z-index: 5;
 	display: flex;
-	gap: 4px;
-	align-items: center;
-	height: 30px;
-	padding: 3px 4px;
-	background: var(--wb-face);
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 6px 12px;
+	pointer-events: none;
 }
 
 .wb-taskbar__item {
+	pointer-events: auto;
 	display: inline-flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 4px;
-	height: 22px;
-	max-width: 160px;
-	padding: 0 8px;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	background: var(--wb-face);
-	border: none;
-	font: inherit;
+	gap: 2px;
+	width: 72px;
+	padding: 4px;
+	background: transparent;
+	border: 1px dotted transparent;
+	color: #fff;
+	text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
 	cursor: pointer;
-	box-shadow:
-		inset -1px -1px 0 var(--wb-dark),
-		inset 1px 1px 0 var(--wb-hilite),
-		inset -2px -2px 0 var(--wb-shadow),
-		inset 2px 2px 0 var(--wb-face-light);
+	font: inherit;
+	font-size: 11px;
 }
 
-/* ── Context menu & drop-down menus ─────────────────────────────── */
-.wb-contextmenu,
-.wb-menu {
-	background: var(--wb-face);
-	padding: 2px;
-	min-width: 120px;
+.wb-taskbar__item:hover {
+	border-color: rgba(255, 255, 255, 0.5);
+}
+
+.wb-taskbar__item > span:first-child {
+	font-size: 26px;
+	line-height: 1;
+}
+
+/* ── Menu bar & drop-downs ──────────────────────────────────────── */
+.wb-menubar {
+	display: flex;
+	height: 22px;
+	background: #fff;
+	color: #000;
+	border-bottom: 1px solid var(--wb-line);
+	font-size: 12px;
+}
+
+.wb-menubar__group {
+	position: relative;
+}
+
+.wb-menubar__label {
+	padding: 0 8px;
+	line-height: 22px;
+	background: transparent;
+	border: none;
+	color: #000;
+	cursor: pointer;
+	font: inherit;
+}
+
+.wb-menubar__label:hover,
+.wb-menubar__label.is-open {
+	background: var(--wb-select);
+	color: var(--wb-select-text);
 }
 
 .wb-menu {
@@ -183,6 +267,25 @@
 	top: 100%;
 	left: 0;
 	z-index: 1000;
+	min-width: 150px;
+	padding: 0;
+	background: #fff;
+	border: 1px solid var(--wb-title-active);
+}
+
+.wb-contextmenu,
+.wb-menu {
+	color: #000;
+}
+
+.wb-contextmenu {
+	position: fixed;
+	z-index: 100000;
+	min-width: 140px;
+	padding: 0;
+	background: #fff;
+	border: 1px solid var(--wb-line);
+	box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 .wb-contextmenu__item,
@@ -190,7 +293,7 @@
 	display: block;
 	width: 100%;
 	text-align: left;
-	padding: 3px 18px 3px 10px;
+	padding: 4px 18px 4px 10px;
 	background: transparent;
 	border: none;
 	font: inherit;
@@ -206,75 +309,12 @@
 }
 
 .wb-menu__item:disabled {
-	color: var(--wb-shadow);
+	color: var(--wb-disabled);
 	cursor: default;
 }
 
 .wb-menu__separator {
 	height: 0;
 	margin: 3px 2px;
-	border-top: 1px solid var(--wb-shadow);
-	border-bottom: 1px solid var(--wb-hilite);
-}
-
-/* ── Menu bar ───────────────────────────────────────────────────── */
-.wb-menubar {
-	display: flex;
-	gap: 0;
-	background: var(--wb-face);
-	border-bottom: 1px solid var(--wb-shadow);
-	padding: 1px 2px;
-}
-
-.wb-menubar__group {
-	position: relative;
-}
-
-.wb-menubar__label {
-	padding: 2px 8px;
-	background: transparent;
-	border: none;
-	font: inherit;
-	color: #000;
-	cursor: pointer;
-}
-
-.wb-menubar__label:hover,
-.wb-menubar__label.is-open {
-	background: var(--wb-select);
-	color: var(--wb-select-text);
-}
-
-/* ── Desktop launcher icons (used by the demo) ──────────────────── */
-.wb-deskicon {
-	display: inline-flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 4px;
-	width: 84px;
-	padding: 8px 4px;
-	background: transparent;
-	border: 1px dotted transparent;
-	color: #fff;
-	cursor: pointer;
-	font: inherit;
-	text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
-}
-
-.wb-deskicon:hover {
-	border-color: rgba(255, 255, 255, 0.5);
-}
-
-.wb-deskicon:focus-visible {
-	outline: 1px dotted #fff;
-	background: rgba(0, 0, 128, 0.35);
-}
-
-.wb-deskicon__glyph {
-	font-size: 32px;
-	line-height: 1;
-}
-
-.wb-deskicon__label {
-	font-size: 12px;
+	border-top: 1px solid var(--wb-disabled);
 }

@@ -18,11 +18,15 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
    focus / minimise / maximise / tile / context-menu, default-program
    opening, and the global open-window event. App coupling (vault scoping) is
    replaced by `onWindowOpen` / `onWindowClose` lifecycle callbacks.
-5. **Window chrome** (landed) — the presentational `WindowManager` component:
-   draggable / resizable window frames (plain pointer events, no
-   `react-draggable`/`findDOMNode`), double-click-to-maximise, a taskbar, a
-   context menu, a desktop background layer for launcher icons, and the
-   composable `MenuBar`. A default retro theme ships at
+5. **Window chrome** (landed) — the presentational `WindowManager` component,
+   styled as **Windows NT 3.51** (Program Manager era): solid-navy title bars
+   that go **white when inactive**, centred titles, a left control-menu box
+   (single-click = context menu, double-click = close), **▼/▲** minimise/
+   maximise, and an **"AI" button** that lists the window app's agent commands.
+   Frames drag / resize (plain pointer events, no `react-draggable`/
+   `findDOMNode`) and double-click-maximise; minimised windows become **icons on
+   the desktop foot** (no 95 taskbar); plus a context menu, a background layer
+   and the composable `MenuBar`. A default theme ships at
    `@winbit32/desktop/desktop.css`; everything works unstyled too (`wb-*`
    class hooks).
 
@@ -165,10 +169,17 @@ via `toToolDescriptors(bus)` — one handler, two callers. That's the point.
 
 ### Chrome & theming
 
+- **Title bar (NT 3.51):** the left `—` control box opens the window's context
+  menu on single-click and **closes** the window on double-click; the centred
+  title double-clicks to maximise; the right side carries the **AI** button
+  (drops a panel of that window's agent commands from `registry.list`), then
+  **▼** minimise and **▲/⬍** maximise/restore. The active window's bar is navy;
+  the rest go white — classic focus signalling.
 - **Drag** a window by its title bar; **resize** from the bottom-right handle;
-  **double-click** the title bar to maximise/restore. Geometry maths lives in
+  **double-click** the title to maximise/restore. Geometry maths lives in
   `geometry.ts` (`clamp`, `clampPosition`, `resizeBox`) and is unit-tested —
   pointer wiring stays thin. Windows clamp to the desktop bounds.
+- **Minimised windows** drop to icons along the desktop foot (no taskbar).
 - **`MenuBar`** is a typed, self-contained drop-down strip an app composes at
   the top of its content (closes on click-away):
 
@@ -181,10 +192,12 @@ const menu: MenuDef[] = [
 // <MenuBar menu={menu} />
 ```
 
-- **Launcher icons / wallpaper** go in `WindowManager`'s `children` (rendered
-  behind the windows); a `.wb-deskicon` style ships in the theme.
-- **Theme**: `import '@winbit32/desktop/desktop.css';` for the Win95-flavoured
-  skin, or style the `wb-*` hooks yourself.
+- **Wallpaper / background** goes in `WindowManager`'s `children` (rendered
+  behind the windows). Prefer a **Program Manager** window as the launcher over
+  desktop icons — that is the NT 3.51 way.
+- **Theme**: `import '@winbit32/desktop/desktop.css';` for the NT 3.51 skin, or
+  style the `wb-*` hooks yourself. Load the **"Play"** web font for the
+  authentic face (the stack falls back to monospace).
 
 ### What changed from the original
 
