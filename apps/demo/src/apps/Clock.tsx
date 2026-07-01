@@ -39,7 +39,7 @@ export const Clock = ({ run }: WindowComponentProps) => {
 					day: 'numeric',
 				})}
 			</div>
-			<button type="button" className="wb-push" onClick={readViaCommand}>
+			<button type="button" className="button-3d" onClick={readViaCommand}>
 				Read via command
 			</button>
 			{viaCommand ? <div className="clock__note">clock_now → {viaCommand}</div> : null}

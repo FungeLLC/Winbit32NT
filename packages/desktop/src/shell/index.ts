@@ -26,9 +26,12 @@ export {
 	clamp,
 	clampPosition,
 	resizeBox,
+	resizeByCorner,
 	MIN_WINDOW_SIZE,
 	type Size,
 	type Position,
+	type Box,
+	type Corner,
 } from './geometry.js';
 
 export type {

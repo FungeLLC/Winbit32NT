@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { clamp, clampPosition, resizeBox, MIN_WINDOW_SIZE } from '../geometry.js';
+import { clamp, clampPosition, resizeBox, resizeByCorner, MIN_WINDOW_SIZE } from '../geometry.js';
 
 describe('clamp', () => {
 	it('bounds a value to the range', () => {
@@ -37,5 +37,41 @@ describe('resizeBox', () => {
 	it('honours an optional maximum', () => {
 		const max = { width: 400, height: 300 };
 		expect(resizeBox({ width: 380, height: 290 }, 100, 100, MIN_WINDOW_SIZE, max)).toEqual(max);
+	});
+});
+
+describe('resizeByCorner', () => {
+	const origin = { x: 100, y: 100, width: 300, height: 200 };
+
+	it('SE grows width/height, top-left fixed', () => {
+		expect(resizeByCorner('se', origin, 50, 40)).toEqual({ x: 100, y: 100, width: 350, height: 240 });
+	});
+
+	it('NW moves the top-left, far corner fixed', () => {
+		expect(resizeByCorner('nw', origin, 20, 30)).toEqual({ x: 120, y: 130, width: 280, height: 170 });
+	});
+
+	it('NE moves the top, grows width', () => {
+		expect(resizeByCorner('ne', origin, 50, 30)).toEqual({ x: 100, y: 130, width: 350, height: 170 });
+	});
+
+	it('SW moves the left, grows height', () => {
+		expect(resizeByCorner('sw', origin, 20, 40)).toEqual({ x: 120, y: 100, width: 280, height: 240 });
+	});
+
+	it('honours the minimum on the moving edge without crossing the far edge', () => {
+		// Dragging NW far past the far corner clamps to min and keeps the far edge.
+		const r = resizeByCorner('nw', origin, 9999, 9999, { width: 200, height: 120 });
+		expect(r).toEqual({ x: 200, y: 180, width: 200, height: 120 });
+	});
+
+	it('clamps growth to the desktop edge when bounds are given', () => {
+		const bounds = { width: 500, height: 400 };
+		expect(resizeByCorner('se', origin, 9999, 9999, MIN_WINDOW_SIZE, bounds)).toEqual({
+			x: 100,
+			y: 100,
+			width: 400,
+			height: 300,
+		});
 	});
 });

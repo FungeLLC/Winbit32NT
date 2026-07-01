@@ -90,10 +90,10 @@ export const Paint = ({ run }: WindowComponentProps) => {
 						onChange={(event) => setBrush(Number(event.target.value))}
 					/>
 				</label>
-				<button type="button" className="wb-push" onClick={randomColour}>
+				<button type="button" className="button-3d" onClick={randomColour}>
 					Random
 				</button>
-				<button type="button" className="wb-push" onClick={clear}>
+				<button type="button" className="button-3d" onClick={clear}>
 					Clear
 				</button>
 			</div>

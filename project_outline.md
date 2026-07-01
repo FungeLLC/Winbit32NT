@@ -80,16 +80,21 @@ layers (each its own commit, all tested):
    `requestOpenWindow` event. Vault coupling replaced by `onWindowOpen`/
    `onWindowClose` lifecycle callbacks.
 5. **Window chrome** (`shell/WindowManager.tsx`, `shell/MenuBar.tsx`,
-   `shell/geometry.ts`) — self-contained (inline layout + `wb-*` class hooks),
-   styled as **Windows NT 3.51** (Program Manager era, not 95): a solid navy
-   title bar that goes **white when inactive**, a **centred** title, a left
-   control-menu box (single-click = context menu, double-click = close, as NT
-   did), **▼/▲** minimise/maximise, and the modern mash-up — an **"AI" button**
-   that drops a panel of the window app's agent-callable commands (from
-   `registry.list`). Frames drag / resize / double-click-maximise; minimised
-   windows sit as **icons along the desktop foot** (no 95 taskbar); plus a
-   context menu, a desktop **background layer** (`children`) and the composable
-   `MenuBar`. Window components get `run` (the bus). An integration test proves a
+   `shell/geometry.ts`) — a **faithful port of the original WINBIT32 window
+   system**: it emits the *same* DOM and class names (`.window-manager >
+   .window-border > .window > (.title + .window-content)`, `.taskbar`,
+   `.context-menu`, `.menubar`) so `styles/desktop.css` — a straight port of the
+   original `win3.css` — skins it exactly like before (`data-testid` hooks remain
+   for the tests). Windows NT 3.51 / Program Manager era: a solid navy title bar
+   that goes **white when inactive**, a **centred** title, a left `—`
+   control-menu box (single-click = context menu, double-click = close), **▼/▲**
+   minimise/maximise, and the one modern mash-up — an **"AI" button** that drops
+   a panel of the window app's agent-callable commands (from `registry.list`).
+   Frames **drag by the title text** and **resize from all four corners**;
+   double-click the title to maximise; minimised windows sit as **icons along the
+   desktop foot** (the `.taskbar`); plus a context menu, a desktop **background
+   layer** (`children`) and the composable `MenuBar`. Window components get `run`
+   (the bus). An integration test proves a
    window button and `toToolDescriptors` reach the same handler. The default
    theme ships at `@winbit32/desktop/desktop.css` (load the "Play" web font for
    the authentic face; a monospace fallback is fine).
@@ -118,19 +123,21 @@ WINBIT32 desktop was first proven:
 - **Paint** — freehand canvas (pointer drawing inside a draggable/resizable
   frame — a real windowing stress-test); `paint_random_colour` on the bus.
 - **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
-  (File / Help) over a sunken program group of **double-click icons**. It opens
+  (File / Help) over a `.program-manager` program group of `.program-icon` tiles
+  that **open on click** (a straight port of the original `ProgGroup`). It opens
   by default, is `unCloseable` and `invisibleToHash`, and carries the app list
   as `params.items`. **There are no desktop icons** — every app launches from
-  here, the way NT 3.51 did.
+  here, the way the original did.
 
 The whole manifest is registered with one `registerManifestCommands` call, so
 all four apps' commands are simultaneously GUI buttons and MCP tools. Verified
 in a real browser: Program Manager opens as the only window, its icons launch
-apps, the active window shows a navy title while the rest go white, the command
-loop returns correct values (`6*7` → 42), minimising drops a window to a
-desktop-foot icon, the AI button lists an app's agent commands, drag works
-(clamped at the desktop edge), and there are no console errors. Vite build +
-`tsc --noEmit` are clean.
+apps, the active window shows a navy title while the rest go white, the File
+dropdown and context menu render as the original, dragging by the title text and
+resizing from every corner move by the exact pixel deltas (measured `+40/+30`
+drag; `+50/+40` SE and `+20/+20`-move NW resize), minimising drops a window to a
+desktop-foot icon, the AI button lists an app's agent commands, and there are no
+console errors. Vite build + `tsc --noEmit` are clean.
 
 ## Decisions log
 
@@ -168,23 +175,30 @@ desktop-foot icon, the AI button lists an app's agent commands, drag works
   and URL hash that the old `createNewWindow` tangled in are the React layer's
   job, keeping the factory testable.
 - **Drag/resize via plain pointer events — no react-draggable/resizable.** The
-  originals lean on the deprecated `findDOMNode` (React 18 StrictMode warnings)
-  and add deps. NT uses `setPointerCapture` + a tiny tested `geometry.ts`
-  (`clamp`/`clampPosition`/`resizeBox`); the chrome stays dependency-free and
-  the maths is unit-testable even though pointer events are awkward in jsdom.
+  original leans on the deprecated `findDOMNode` (React 18 StrictMode warnings)
+  and adds deps (react-draggable + react-resizable). NT keeps the same feel —
+  drag by the title text, resize from all four corners — with `setPointerCapture`
+  + a tiny tested `geometry.ts` (`clamp`/`clampPosition`/`resizeBox`/
+  `resizeByCorner`); the chrome stays dependency-free and the maths is
+  unit-testable even though pointer events are awkward in jsdom.
 - **Apps compose their own `MenuBar`.** The menu is just UI an app renders
   (typed, click-away), not something the window model owns — keeps the core
   decoupled and lets each app declare its menu inline next to its handlers.
-- **Theme is NT 3.51, not 95 — "eternal 1994 with the features of today".** The
-  first cut drifted into a 95/2000 look (gradient title, silver bevels, a
-  taskbar). Corrected to match the original WINBIT32 face (`styles/win3.css`):
-  solid navy / inactive-white title bars, centred titles, the `—` control box,
-  ▼/▲ triangles, the `#cdcdcd` frame, outset/inset buttons, teal desktop, the
-  "Play" font. The one deliberate anachronism — the mash-up the brief invited —
-  is the title-bar **AI button** surfacing each window's MCP commands.
+- **Theme is a straight port of the original `win3.css`, not a re-interpretation
+  — "eternal 1994 with the features of today".** First cut drifted into a 95/2000
+  look; a second cut re-drew NT 3.51 by hand and still missed. The fix was to
+  stop re-interpreting and **translate the original directly**: the chrome emits
+  the same DOM and class names as WINBIT32 (`.window-border`, `.window`, `.title`
+  / `.title-text`, `.maxmin`, `.button`/`.close`/`.contextbutton`, `.taskbar`,
+  `.context-menu`, `.menubar`/`.submenu`), and `styles/desktop.css` is a port of
+  `src/styles/win3.css` — so it looks exactly like before (teal desktop, `#cdcdcd`
+  frame, navy / inactive-white titles, centred titles, the `—` control box, ▼/▲
+  triangles, outset/inset buttons, the "Play" font). The one deliberate
+  anachronism — the mash-up the brief invited — is the title-bar **AI button**
+  surfacing each window's MCP commands.
 - **Program Manager is the launcher; the desktop holds nothing.** Per the brief
   ("I don't want to have to load things from the desktop"), apps open from a
-  Program Manager window (double-click icons in a program group), not from
+  Program Manager window (click icons in a program group), not from
   desktop icons. It is `defaultOpen` + `unCloseable` — it is the shell. The full
   nested-MDI Program Manager (program *groups*) is a later port; the demo ships
   a faithful single-group version.

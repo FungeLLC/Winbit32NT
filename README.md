@@ -76,10 +76,12 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   is reached identically from both transports.
 - `@winbit32/desktop` — a pure window-state model, the app manifest bound to the
   bus, the React state layer, the WindowManager brain, and the **NT 3.51 chrome**
-  (navy/inactive-white title bars, centred titles, `—` control box, ▼/▲, a
-  title-bar **AI button** listing a window's agent commands; drag / resize /
-  maximise; minimise-to-desktop-foot; context menu; `MenuBar`; themeable via
-  `@winbit32/desktop/desktop.css`).
+  — a faithful port of the original WINBIT32 window system (same DOM/class names,
+  `desktop.css` ported straight from `win3.css`): navy/inactive-white title bars,
+  centred titles, `—` control box, ▼/▲, a title-bar **AI button** listing a
+  window's agent commands; drag by the title text; resize from any corner;
+  double-click-maximise; minimise-to-desktop-foot (`.taskbar`); context menu;
+  `MenuBar`; themeable via `@winbit32/desktop/desktop.css`.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
   Paint**) launched from a **Program Manager** shell (no desktop icons), proving
   the windowing and the GUI↔command-bus loop before any crypto. `npm run dev`.

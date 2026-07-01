@@ -1,17 +1,21 @@
 /**
  * @fileoverview The presentational WindowManager — renders the brain
  * (`useWindowManager`): draggable / resizable window frames, minimised-window
- * icons, a context menu, and an optional desktop background layer.
+ * icons, and a context menu.
  *
- * The chrome is Windows NT 3.51 (Program Manager era): a solid navy title bar
- * (white when inactive), a centred title, a left control-menu box (single-click
- * = menu, double-click = close, as NT did), ▼/▲ minimise/maximise, and the
- * modern mash-up — an "AI" button exposing the window app's agent commands.
+ * The chrome is a faithful port of the original WINBIT32 window system
+ * (Windows NT 3.51 / Program Manager era). It emits the *same* DOM and class
+ * names the original does — `.window-manager > .window-border > .window >
+ * (.title + .window-content)`, the `.taskbar`, the `.context-menu` — so
+ * `desktop.css` (a straight port of the original `win3.css`) skins it exactly
+ * like before. The one modern mash-up is an "AI" button in the title bar that
+ * lists the window app's agent-callable commands.
  *
  * Drag and resize use plain pointer events (no react-draggable /
  * react-resizable, which lean on the deprecated findDOMNode); the maths lives
- * in `geometry.ts` and is unit-tested. Essential layout is inline so the
- * desktop renders without CSS; `wb-*` class hooks carry the theme.
+ * in `geometry.ts` and is unit-tested. The drag handle is the title text, and
+ * all four corners resize — exactly as the original. `data-testid` hooks are
+ * kept for the test suite; everything visible uses the original class names.
  *
  * Each window component receives {@link WindowComponentProps}, including
  * `run` — the command bus — so a window's buttons invoke the same commands an
@@ -20,10 +24,10 @@
 
 import {
 	useCallback,
-	useMemo,
 	useRef,
 	useState,
-	type CSSProperties,
+	useMemo,
+	type MouseEvent as ReactMouseEvent,
 	type PointerEvent as ReactPointerEvent,
 	type ReactNode,
 } from 'react';
@@ -36,7 +40,14 @@ import {
 	type ContextMenuAction,
 	type WindowLifecycle,
 } from './useWindowManager.js';
-import { clampPosition, resizeBox, type Position, type Size } from './geometry.js';
+import {
+	clampPosition,
+	resizeByCorner,
+	type Box,
+	type Corner,
+	type Position,
+	type Size,
+} from './geometry.js';
 import type {
 	ContextMenuLabels,
 	WindowComponent,
@@ -75,7 +86,7 @@ const DEFAULT_LABELS: ContextMenuLabels = {
 const DEFAULT_SIZE: Size = { width: 360, height: 420 };
 
 /** Resolve a window's initial box, cascading when placement is `auto`. */
-const resolvePlacement = (window: WindowInstance): Position & Size => {
+const resolvePlacement = (window: WindowInstance): Box => {
 	const placement = window.initialPosition;
 	const cascade = 16 + (window.zIndex % 16) * 24;
 	const x = !placement || placement.x === 'auto' ? cascade : placement.x;
@@ -90,21 +101,21 @@ const resolvePlacement = (window: WindowInstance): Position & Size => {
 
 /** Read the desktop viewport size from any descendant element. */
 const desktopBounds = (el: HTMLElement | null): Size | null => {
-	const desktop = el?.closest('.wb-desktop') as HTMLElement | null;
+	const desktop = el?.closest('.winbit-desktop') as HTMLElement | null;
 	if (!desktop) return null;
 	return { width: desktop.clientWidth, height: desktop.clientHeight };
 };
 
 /** The AI (agent access) panel: the window app's agent-callable commands. */
 const AgentPanel = ({ appTitle, commands }: { appTitle: string; commands: CommandDescriptor[] }) => (
-	<div className="wb-aipanel" data-testid="wb-aipanel" onMouseDown={(event) => event.stopPropagation()}>
-		<div className="wb-aipanel__head">{appTitle} — agent commands</div>
+	<div className="agent-panel" data-testid="wb-aipanel" onMouseDown={(event) => event.stopPropagation()}>
+		<div className="agent-panel__head">{appTitle} — agent commands</div>
 		{commands.length === 0 ? (
-			<div className="wb-aipanel__empty">No agent-callable commands.</div>
+			<div className="agent-panel__empty">No agent-callable commands.</div>
 		) : (
 			commands.map((command) => (
-				<div key={command.name} className="wb-aipanel__cmd">
-					<span className="wb-aipanel__name">{command.name}</span>
+				<div key={command.name} className="agent-panel__cmd">
+					<span className="agent-panel__name">{command.name}</span>
 					<div>{command.description}</div>
 				</div>
 			))
@@ -124,6 +135,13 @@ interface WindowFrameProps {
 	children: ReactNode;
 }
 
+const CORNERS: Array<{ corner: Corner; className: string }> = [
+	{ corner: 'se', className: 'bottomright handle' },
+	{ corner: 'ne', className: 'topright handle' },
+	{ corner: 'nw', className: 'topleft handle' },
+	{ corner: 'sw', className: 'bottomleft handle' },
+];
+
 const WindowFrame = ({
 	window,
 	isFront,
@@ -136,12 +154,19 @@ const WindowFrame = ({
 	children,
 }: WindowFrameProps) => {
 	const [aiOpen, setAiOpen] = useState(false);
-	const seed = useMemo(() => resolvePlacement(window), [window.windowId]);
-	const [pos, setPos] = useState<Position>({ x: seed.x, y: seed.y });
-	const [size, setSize] = useState<Size>({ width: seed.width, height: seed.height });
+	const [pos, setPos] = useState<Position>(() => {
+		const p = resolvePlacement(window);
+		return { x: p.x, y: p.y };
+	});
+	const [size, setSize] = useState<Size>(() => {
+		const p = resolvePlacement(window);
+		return { width: p.width, height: p.height };
+	});
 
 	const dragRef = useRef<{ startX: number; startY: number; origin: Position; bounds: Size | null } | null>(null);
-	const resizeRef = useRef<{ startX: number; startY: number; origin: Size; bounds: Size | null } | null>(null);
+	const resizeRef = useRef<{ corner: Corner; startX: number; startY: number; origin: Box; bounds: Size | null } | null>(
+		null,
+	);
 
 	const startDrag = useCallback(
 		(event: ReactPointerEvent<HTMLDivElement>) => {
@@ -166,7 +191,11 @@ const WindowFrame = ({
 				x: drag.origin.x + (event.clientX - drag.startX),
 				y: drag.origin.y + (event.clientY - drag.startY),
 			};
-			setPos(drag.bounds ? clampPosition(next, size, drag.bounds) : { x: Math.max(0, next.x), y: Math.max(0, next.y) });
+			setPos(
+				drag.bounds
+					? clampPosition(next, size, drag.bounds)
+					: { x: Math.max(0, next.x), y: Math.max(0, next.y) },
+			);
 		},
 		[size],
 	);
@@ -177,155 +206,176 @@ const WindowFrame = ({
 	}, []);
 
 	const startResize = useCallback(
-		(event: ReactPointerEvent<HTMLDivElement>) => {
+		(corner: Corner) => (event: ReactPointerEvent<HTMLDivElement>) => {
 			event.stopPropagation();
 			onFocus();
 			resizeRef.current = {
+				corner,
 				startX: event.clientX,
 				startY: event.clientY,
-				origin: size,
+				origin: { ...pos, ...size },
 				bounds: desktopBounds(event.currentTarget),
 			};
 			event.currentTarget.setPointerCapture?.(event.pointerId);
 		},
-		[onFocus, size],
+		[onFocus, pos, size],
 	);
 
-	const onResize = useCallback(
-		(event: ReactPointerEvent<HTMLDivElement>) => {
-			const resize = resizeRef.current;
-			if (!resize) return;
-			const max = resize.bounds
-				? { width: resize.bounds.width - pos.x, height: resize.bounds.height - pos.y }
-				: undefined;
-			setSize(resizeBox(resize.origin, event.clientX - resize.startX, event.clientY - resize.startY, undefined, max));
-		},
-		[pos.x, pos.y],
-	);
+	const onResize = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+		const resize = resizeRef.current;
+		if (!resize) return;
+		const box = resizeByCorner(
+			resize.corner,
+			resize.origin,
+			event.clientX - resize.startX,
+			event.clientY - resize.startY,
+			undefined,
+			resize.bounds ?? undefined,
+		);
+		setPos({ x: box.x, y: box.y });
+		setSize({ width: box.width, height: box.height });
+	}, []);
 
 	const endResize = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
 		resizeRef.current = null;
 		event.currentTarget.releasePointerCapture?.(event.pointerId);
 	}, []);
 
-	const base: CSSProperties = {
-		position: 'absolute',
-		zIndex: window.zIndex,
-		display: window.minimized ? 'none' : 'flex',
-		flexDirection: 'column',
-	};
-	const style: CSSProperties = window.maximized
-		? { ...base, inset: 0 }
-		: { ...base, left: pos.x, top: pos.y, width: size.width, height: size.height };
-
 	const stop = (fn: () => void) => (event: { stopPropagation: () => void }) => {
 		event.stopPropagation();
 		fn();
 	};
 
-	// The left control-menu box: single-click opens the window's context menu
-	// beneath it; double-click closes the window (as NT 3.51 did).
-	const onControlBox = (event: ReactPointerEvent<HTMLButtonElement>) => {
+	const onControlBox = (event: ReactMouseEvent<HTMLButtonElement>) => {
 		const rect = event.currentTarget.getBoundingClientRect();
 		onContextMenu({ x: rect.left, y: rect.bottom });
 	};
 
+	const titleBar = (
+		<div className={`title ${isFront ? 'activewindow' : 'inactivewindow'}`}>
+			<button
+				type="button"
+				className="button close contextbutton"
+				aria-label="System menu"
+				onPointerDown={(event) => event.stopPropagation()}
+				onClick={onControlBox}
+				onDoubleClick={stop(onClose)}
+			>
+				&#8212;
+			</button>
+			<div
+				className="title-text"
+				onPointerDown={startDrag}
+				onPointerMove={onDrag}
+				onPointerUp={endDrag}
+				onPointerCancel={endDrag}
+				onDoubleClick={onToggleMaximize}
+				onClick={onFocus}
+			>
+				{window.title}
+			</div>
+			<div className="maxmin" onPointerDown={(event) => event.stopPropagation()}>
+				<button
+					type="button"
+					className="button aibutton"
+					aria-label="Agent access (MCP)"
+					title="Agent access (MCP)"
+					onClick={stop(() => setAiOpen((open) => !open))}
+				>
+					AI
+				</button>
+				<button type="button" className="button min" aria-label="Minimise" onClick={stop(onMinimize)}>
+					▼
+				</button>
+				<button
+					type="button"
+					className="button max"
+					aria-label={window.maximized ? 'Restore' : 'Maximise'}
+					onClick={stop(onToggleMaximize)}
+				>
+					{window.maximized ? '⬍' : '▲'}
+				</button>
+			</div>
+		</div>
+	);
+
+	const outerProps = {
+		'data-testid': 'wb-window',
+		'data-progname': window.progName,
+		onMouseDown: onFocus,
+		onContextMenu: (event: ReactMouseEvent<HTMLDivElement>) => {
+			event.preventDefault();
+			onContextMenu({ x: event.clientX, y: event.clientY });
+		},
+	};
+
+	const body = (
+		<div className={`window${window.maximized ? ' maximised' : ''}`}>
+			{titleBar}
+			{aiOpen ? <AgentPanel appTitle={window.title} commands={commands} /> : null}
+			<div className="window-content">{children}</div>
+		</div>
+	);
+
+	if (window.maximized) {
+		return (
+			<div
+				className="maximised"
+				style={{ zIndex: window.zIndex, display: window.minimized ? 'none' : 'flex' }}
+				{...outerProps}
+			>
+				<div className="window-border" style={{ flexGrow: 1 }}>
+					{body}
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div
-			className={['wb-window', isFront ? 'wb-window--active' : '', window.maximized ? 'wb-window--max' : '']
-				.filter(Boolean)
-				.join(' ')}
-			style={style}
-			data-testid="wb-window"
-			data-progname={window.progName}
-			onMouseDown={onFocus}
-			onContextMenu={(event) => {
-				event.preventDefault();
-				onContextMenu({ x: event.clientX, y: event.clientY });
-			}}
+			className="window-border"
+			style={{ zIndex: window.zIndex, left: pos.x, top: pos.y, display: window.minimized ? 'none' : 'flex' }}
+			{...outerProps}
 		>
-			<div className="wb-window__inner">
-				<div
-					className="wb-titlebar"
-					onPointerDown={startDrag}
-					onPointerMove={onDrag}
-					onPointerUp={endDrag}
-					onPointerCancel={endDrag}
-				>
-					<button
-						type="button"
-						className="wb-btn wb-btn--sys"
-						aria-label="System menu"
-						onPointerDown={(event) => event.stopPropagation()}
-						onClick={onControlBox}
-						onDoubleClick={stop(onClose)}
-					>
-						&#8212;
-					</button>
-					<span className="wb-titlebar__title" onDoubleClick={onToggleMaximize}>
-						{window.title}
-					</span>
-					<span className="wb-titlebar__controls" onPointerDown={(event) => event.stopPropagation()}>
-						<button
-							type="button"
-							className="wb-btn wb-btn--ai"
-							aria-label="Agent access (MCP)"
-							title="Agent access (MCP)"
-							onClick={stop(() => setAiOpen((open) => !open))}
-						>
-							AI
-						</button>
-						<button type="button" className="wb-btn wb-btn--min" aria-label="Minimise" onClick={stop(onMinimize)}>
-							▼
-						</button>
-						<button
-							type="button"
-							className="wb-btn wb-btn--max"
-							aria-label={window.maximized ? 'Restore' : 'Maximise'}
-							onClick={stop(onToggleMaximize)}
-						>
-							{window.maximized ? '⬍' : '▲'}
-						</button>
-					</span>
-					{aiOpen ? <AgentPanel appTitle={window.title} commands={commands} /> : null}
-				</div>
-				<div className="wb-content">{children}</div>
+			<div className="window-frame" style={{ width: size.width, height: size.height }}>
+				{body}
+				{CORNERS.map(({ corner, className }) => (
+					<div
+						key={corner}
+						className={className}
+						aria-hidden
+						onPointerDown={startResize(corner)}
+						onPointerMove={onResize}
+						onPointerUp={endResize}
+						onPointerCancel={endResize}
+					/>
+				))}
 			</div>
-			{!window.maximized ? (
-				<div
-					className="wb-resize-handle"
-					aria-hidden
-					onPointerDown={startResize}
-					onPointerMove={onResize}
-					onPointerUp={endResize}
-					onPointerCancel={endResize}
-				/>
-			) : null}
 		</div>
 	);
 };
 
-interface MinimizedIconsProps {
+interface TaskbarProps {
 	minimized: WindowInstance[];
 	onRestore: (windowId: string) => void;
 }
 
-/** Minimised windows sit as icons along the desktop foot (NT 3.51 style). */
-const MinimizedIcons = ({ minimized, onRestore }: MinimizedIconsProps) => {
+/** Minimised windows show as icons along the desktop foot (the classic look). */
+const Taskbar = ({ minimized, onRestore }: TaskbarProps) => {
 	if (minimized.length === 0) return null;
 	return (
-		<div className="wb-taskbar" data-testid="wb-taskbar">
+		<div className="taskbar" data-testid="wb-taskbar">
 			{minimized.map((window) => (
-				<button
+				<div
 					key={window.windowId}
-					type="button"
-					className="wb-taskbar__item"
-					onDoubleClick={() => onRestore(window.windowId)}
+					className="program-icon"
+					style={{ width: 100, padding: 10 }}
 					onClick={() => onRestore(window.windowId)}
+					onDoubleClick={() => onRestore(window.windowId)}
 				>
-					<span aria-hidden>{String(window.icon ?? '🪟')}</span>
-					<span>{window.title}</span>
-				</button>
+					<div style={{ fontSize: '2em' }}>{String(window.icon ?? '🪟')}</div>
+					<div>{window.title}</div>
+				</div>
 			))}
 		</div>
 	);
@@ -347,17 +397,17 @@ const ContextMenu = ({ position, labels, onAction }: ContextMenuProps) => {
 	];
 	return (
 		<div
-			className="wb-contextmenu"
+			className="context-menu"
 			role="menu"
 			data-testid="wb-contextmenu"
-			style={{ position: 'fixed', left: position.x, top: position.y, zIndex: 100000 }}
+			style={{ left: position.x, top: position.y }}
 		>
 			{items.map(([action, label]) => (
 				<button
 					key={action}
 					type="button"
 					role="menuitem"
-					className="wb-contextmenu__item"
+					className="context-item"
 					onClick={() => onAction(action)}
 				>
 					{label}
@@ -393,65 +443,63 @@ export const WindowManager = (props: WindowManagerProps): ReactNode => {
 	const ordered = useMemo(() => [...wm.windows].sort((a, b) => a.zIndex - b.zIndex), [wm.windows]);
 
 	return (
-		<div className={['wb-desktop', className].filter(Boolean).join(' ')} data-testid="wb-desktop">
-			{children != null ? (
-				<div className="wb-desktop__background" data-testid="wb-desktop-background">
-					{children}
-				</div>
-			) : null}
+		<div className={['winbit-desktop', className].filter(Boolean).join(' ')} data-testid="wb-desktop">
+			{children != null ? <div className="desk-icons">{children}</div> : null}
 
-			{ordered.map((window) => {
-				const Component = window.component as WindowComponent | undefined;
-				const isFront = wm.front?.windowId === window.windowId;
-				const control: WindowControl = {
-					windowId: window.windowId,
-					close: () => wm.close(window.windowId),
-					minimize: () => wm.minimize(window.windowId),
-					maximize: () => wm.maximize(window.windowId),
-					restore: () => wm.restore(window.windowId),
-					focus: () => wm.focus(window.windowId),
-					isMaximized: Boolean(window.maximized),
-					isMinimized: Boolean(window.minimized),
-				};
+			<div className="window-manager">
+				{ordered.map((window) => {
+					const Component = window.component as WindowComponent | undefined;
+					const isFront = wm.front?.windowId === window.windowId;
+					const control: WindowControl = {
+						windowId: window.windowId,
+						close: () => wm.close(window.windowId),
+						minimize: () => wm.minimize(window.windowId),
+						maximize: () => wm.maximize(window.windowId),
+						restore: () => wm.restore(window.windowId),
+						focus: () => wm.focus(window.windowId),
+						isMaximized: Boolean(window.maximized),
+						isMinimized: Boolean(window.minimized),
+					};
 
-				const commands = registry ? registry.list({ app: window.progName, agentExposed: true }) : [];
+					const commands = registry ? registry.list({ app: window.progName, agentExposed: true }) : [];
 
-				return (
-					<WindowFrame
-						key={window.windowId}
-						window={window}
-						isFront={isFront}
-						commands={commands}
-						onFocus={() => wm.focus(window.windowId)}
-						onMinimize={() => wm.minimize(window.windowId)}
-						onToggleMaximize={() =>
-							window.maximized ? wm.restore(window.windowId) : wm.maximize(window.windowId)
-						}
-						onClose={() => wm.close(window.windowId)}
-						onContextMenu={(position) => wm.openContextMenu(position, window.windowId)}
-					>
-						{Component ? (
-							<Component
-								windowId={window.windowId}
-								metadata={window.metadata}
-								params={window.params}
-								window={control}
-								run={run}
-								open={wm.open}
-							/>
-						) : (
-							((window.content as ReactNode) ?? null)
-						)}
-					</WindowFrame>
-				);
-			})}
+					return (
+						<WindowFrame
+							key={window.windowId}
+							window={window}
+							isFront={isFront}
+							commands={commands}
+							onFocus={() => wm.focus(window.windowId)}
+							onMinimize={() => wm.minimize(window.windowId)}
+							onToggleMaximize={() =>
+								window.maximized ? wm.restore(window.windowId) : wm.maximize(window.windowId)
+							}
+							onClose={() => wm.close(window.windowId)}
+							onContextMenu={(position) => wm.openContextMenu(position, window.windowId)}
+						>
+							{Component ? (
+								<Component
+									windowId={window.windowId}
+									metadata={window.metadata}
+									params={window.params}
+									window={control}
+									run={run}
+									open={wm.open}
+								/>
+							) : (
+								((window.content as ReactNode) ?? null)
+							)}
+						</WindowFrame>
+					);
+				})}
 
-			<MinimizedIcons minimized={wm.minimized} onRestore={wm.restore} />
+				<Taskbar minimized={wm.minimized} onRestore={wm.restore} />
+			</div>
 
 			{wm.state.contextMenu.visible ? (
 				<>
 					<div
-						className="wb-contextmenu__backdrop"
+						className="context-menu__backdrop"
 						data-testid="wb-contextmenu-backdrop"
 						style={{ position: 'fixed', inset: 0, zIndex: 99999 }}
 						onMouseDown={wm.closeContextMenu}

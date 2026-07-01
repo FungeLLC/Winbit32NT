@@ -1,320 +1,418 @@
 /*
- * @winbit32/desktop — default retro theme for the `wb-*` class hooks.
+ * @winbit32/desktop — retro theme.
  *
- * Windows NT 3.51 / Program Manager era, not 95. The look of an eternal 1994
- * with the features of today: solid navy title bars (white when inactive),
- * centred titles, a left control-menu box, ▼/▲ min/max, the grey `#cdcdcd`
- * window frame and outset/inset buttons. Import once:
+ * A faithful port of the original WINBIT32 `win3.css` window chrome (Windows
+ * NT 3.51 / Program Manager era). Same class names, same look: the teal
+ * desktop, the grey `#cdcdcd` window frame, solid-navy title bars that go white
+ * when inactive, centred titles, the `—` control box, ▼/▲ min/max, outset/inset
+ * buttons, the white menu bar and context menu. Load the "Play" web font for
+ * the authentic face (a monospace fallback is fine). Import once:
  *   import '@winbit32/desktop/desktop.css';
- * Everything is opt-in via class names; the components work without it. Load
- * the "Play" web font for the authentic face (a monospace fallback is fine).
+ * The components carry these class names inline, so they render without the
+ * sheet too — this only skins them.
  */
 
-.wb-desktop {
-	--wb-desktop-bg: #008080;
-	--wb-frame: #cdcdcd;
-	--wb-face: #c0c0c0;
-	--wb-line: #000000;
-	--wb-title-active: #000080;
-	--wb-title-active-text: #ffffff;
-	--wb-title-inactive: #ffffff;
-	--wb-title-inactive-text: #000000;
-	--wb-select: #000080;
-	--wb-select-text: #ffffff;
-	--wb-disabled: #808080;
-
+.winbit-desktop {
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
-	background: var(--wb-desktop-bg);
-	font-family: 'Play', 'FixedSys', Consolas, 'Courier New', monospace;
-	font-size: 13px;
+	background-color: teal;
+	background-size: 300px;
+	background-attachment: fixed;
+	font-family: 'play', fixedsys, consolas, monospace;
 	color: #000;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
 	user-select: none;
 }
 
-.wb-desktop__background {
+.window-manager {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	display: flex;
+}
+
+/* Optional desktop background/wallpaper layer (prefer Program Manager). */
+.desk-icons {
 	position: absolute;
 	inset: 0;
 	z-index: 0;
 }
 
-/* ── Windows ────────────────────────────────────────────────────── */
-.wb-window {
+/* ── Window frame ───────────────────────────────────────────────── */
+.window-border {
+	background: #cdcdcd;
 	position: absolute;
-	display: flex;
-	flex-direction: column;
-	box-sizing: border-box;
 	padding: 2px;
-	background: var(--wb-frame);
-	border: 1px solid var(--wb-line);
-}
-
-/* The inner black-outlined white pane (title + content), as NT layered it. */
-.wb-window__inner {
+	border: 1px solid #000;
 	display: flex;
-	flex-direction: column;
-	flex: 1 1 auto;
-	min-height: 0;
-	border: 1px solid var(--wb-line);
-	background: #fff;
-	overflow: hidden;
+	box-sizing: border-box;
 }
 
-.wb-titlebar {
+.window-frame {
 	position: relative;
 	display: flex;
-	align-items: center;
-	height: 24px;
-	min-height: 24px;
-	background: var(--wb-title-inactive);
-	color: var(--wb-title-inactive-text);
-	border-bottom: 1px solid var(--wb-line);
-	cursor: move;
-	touch-action: none;
+	box-sizing: border-box;
 }
 
-.wb-window--active > .wb-window__inner > .wb-titlebar {
-	background: var(--wb-title-active);
-	color: var(--wb-title-active-text);
+.window {
+	background: #fff;
+	height: 100%;
+	width: 100%;
+	position: relative;
+	border: 1px solid #000;
+	display: flex;
+	flex-direction: column;
+	max-width: 100vw;
+	box-sizing: border-box;
+	flex: 1;
 }
 
-.wb-titlebar__title {
-	flex: 1 1 auto;
-	min-width: 0;
+.window .title {
+	background: #000080;
+	color: #fff;
 	text-align: center;
+	line-height: 24px;
+	height: 26px;
+	min-height: 26px;
 	font-weight: 500;
+	border-bottom: solid 1px #000;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	padding: 0 6px;
-	cursor: default;
+	position: relative;
 }
 
-.wb-titlebar__controls {
+.window .title.inactivewindow {
+	background-color: #fff;
+	color: #000;
+}
+
+.window .title-text {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0 4px;
+	cursor: default;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.window .maxmin {
+	display: flex;
+	margin: 0;
+}
+
+.window .title .button {
+	background: #c0c0c0;
+	color: #000;
+	display: inline-block;
+	margin: 0;
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+	font-size: 12px;
+	border: outset 3px;
+	line-height: 20px;
+	box-sizing: border-box;
+	padding: 0;
+	text-align: center;
+	cursor: pointer;
+	font-family: inherit;
+	z-index: 5555;
+}
+
+.window .title .button:active {
+	border: inset 3px;
+}
+
+/* The left control-menu box (the em-dash glyph). */
+.window .title .close {
+	float: left;
+	color: #fff;
+	font-weight: 800;
+	font-size: 21px;
+	line-height: 16px;
+	text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+}
+
+.window .title .button.contextbutton {
 	display: flex;
 	align-items: center;
-	margin-right: 1px;
-}
-
-/* Classic outset button; presses to inset. */
-.wb-btn {
-	display: inline-flex;
-	align-items: center;
 	justify-content: center;
-	box-sizing: border-box;
-	width: 20px;
-	height: 18px;
-	margin: 1px;
-	padding: 0;
-	font-family: inherit;
-	font-size: 11px;
 	line-height: 1;
-	color: #000;
-	background: var(--wb-face);
-	border: 2px outset var(--wb-face);
-	cursor: pointer;
-}
-
-.wb-btn:active {
-	border-style: inset;
-}
-
-.wb-btn--sys {
-	font-size: 16px;
+	font-size: 18px;
+	padding: 0;
 }
 
 /* The modern mash-up: an "AI" (agent access) button in the title bar. */
-.wb-btn--ai {
-	width: auto;
-	padding: 0 4px;
+.window .title .button.aibutton {
 	font-size: 9px;
 	font-weight: bold;
 	letter-spacing: 0.5px;
+	color: #000;
+	text-shadow: none;
 }
 
-.wb-content {
+.window-content {
+	height: calc(100% - 26px);
+	width: 100%;
+	border: none;
+	padding: 0;
+	margin: 0;
+	flex-grow: 1;
+	overflow: auto;
 	display: flex;
 	flex-direction: column;
-	flex: 1 1 auto;
-	min-height: 0;
-	overflow: auto;
-	background: #fff;
+	box-sizing: border-box;
 }
 
-.wb-resize-handle {
+.window-content .program-icon {
+	color: #000;
+}
+
+/* ── Maximised ──────────────────────────────────────────────────── */
+.maximised {
 	position: absolute;
-	right: 0;
-	bottom: 0;
-	width: 16px;
-	height: 16px;
-	cursor: nwse-resize;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.maximised > .window-border {
+	position: relative;
+	padding: 0;
+}
+
+.window.maximised {
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* ── Resize handles (corner grips) ──────────────────────────────── */
+.handle {
+	position: absolute;
+	height: 29px;
+	width: 29px;
 	touch-action: none;
 }
 
-/* Agent-access panel dropped from the AI button. */
-.wb-aipanel {
+.topright,
+.handle-ne {
+	top: -1px;
+	right: -1px;
+	cursor: ne-resize;
+}
+
+.bottomright,
+.handle-se {
+	bottom: -1px;
+	right: -1px;
+	cursor: se-resize;
+}
+
+.topleft,
+.handle-nw {
+	top: -1px;
+	left: -1px;
+	cursor: nw-resize;
+}
+
+.bottomleft,
+.handle-sw {
+	bottom: -1px;
+	left: -1px;
+	cursor: sw-resize;
+}
+
+/* ── Menu bar & drop-downs ──────────────────────────────────────── */
+.menubar {
+	height: 24px;
+	min-height: 24px;
+	border-bottom: solid 1px #191919;
+	display: flex;
+	background-color: #fff;
+	color: #000;
+}
+
+.menubar .menuitem-group {
+	position: relative;
+	display: inline-block;
+}
+
+.menubar .menuitem {
+	line-height: 24px;
+	padding: 0 7px;
+	display: inline-block;
+	background: #fff;
+	color: #000;
+	border: none;
+	font-family: inherit;
+	font-size: inherit;
+	cursor: pointer;
+}
+
+.menubar .menuitem:hover,
+.menubar .menuitem.is-open {
+	background: #000080;
+	color: #fff;
+}
+
+.submenu {
 	position: absolute;
-	top: 24px;
+	top: 100%;
+	left: 0;
+	background: #fff;
+	border: solid 1px #000080;
+	z-index: 1000000;
+	min-width: 150px;
+}
+
+.submenuitem {
+	padding: 5px 10px;
+	color: #000;
+	display: block;
+	width: 100%;
+	text-align: left;
+	background: #fff;
+	border: none;
+	font-family: inherit;
+	font-size: inherit;
+	cursor: pointer;
+	white-space: nowrap;
+	box-sizing: border-box;
+}
+
+.submenuitem:hover:not(:disabled) {
+	background: #000080;
+	color: #fff;
+}
+
+.submenuitem:disabled {
+	color: #888;
+	cursor: default;
+}
+
+.submenu-separator {
+	height: 0;
+	margin: 3px 4px;
+	border-top: 1px solid #808080;
+}
+
+/* ── Context menu ───────────────────────────────────────────────── */
+.context-menu {
+	position: absolute;
+	border: solid 1px #000;
+	width: 150px;
+	margin: -1px;
+	z-index: 999999;
+	background: #fff;
+	box-shadow: 1px 1px 5px 0 rgba(0, 0, 0, 0.5);
+}
+
+.context-menu .context-item {
+	padding: 5px;
+	font-weight: 600;
+	position: relative;
+	color: #000;
+	text-align: left;
+	display: block;
+	width: 100%;
+	background: #fff;
+	border: none;
+	font-family: inherit;
+	font-size: inherit;
+	cursor: pointer;
+}
+
+.context-menu .context-item:hover,
+.context-menu .context-item:active {
+	background: #000080;
+	color: #fff;
+}
+
+/* ── Taskbar (minimised windows sit as icons along the foot) ─────── */
+.taskbar {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	display: flex;
+	justify-content: flex-start;
+	align-items: flex-end;
+	padding: 0 10px;
+	color: #fff;
+	font-family: 'Courier New', Courier, monospace;
+	z-index: 5;
+	pointer-events: none;
+}
+
+.taskbar .program-icon {
+	cursor: pointer;
+	text-align: center;
+	color: #fff;
+	pointer-events: auto;
+}
+
+/* ── Program-group icons (Program Manager) ──────────────────────── */
+.program-manager {
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+}
+
+.program-icon {
+	cursor: pointer;
+	text-align: center;
+	color: #000;
+}
+
+/* ── Agent-access panel (dropped from the AI button) ────────────── */
+.agent-panel {
+	position: absolute;
+	top: 26px;
 	right: 2px;
-	z-index: 1000;
+	z-index: 1000000;
 	min-width: 220px;
 	max-width: 340px;
 	max-height: 260px;
 	overflow: auto;
 	padding: 6px 8px;
 	background: #fff;
-	border: 1px solid var(--wb-line);
-	box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+	border: 1px solid #000080;
+	box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
 	color: #000;
 	text-align: left;
 	cursor: default;
 	font-size: 11px;
+	font-weight: normal;
 }
 
-.wb-aipanel__head {
+.agent-panel__head {
 	font-weight: bold;
-	border-bottom: 1px solid var(--wb-disabled);
+	border-bottom: 1px solid #808080;
 	padding-bottom: 3px;
 	margin-bottom: 4px;
 }
 
-.wb-aipanel__cmd {
+.agent-panel__cmd {
 	padding: 3px 0;
 	border-bottom: 1px dotted #ccc;
 }
 
-.wb-aipanel__name {
+.agent-panel__name {
 	font-weight: bold;
 }
 
-.wb-aipanel__empty {
-	color: var(--wb-disabled);
-}
-
-/* ── Minimised windows — icons on the desktop (no 95 taskbar) ────── */
-.wb-taskbar {
-	position: absolute;
-	left: 6px;
-	right: 6px;
-	bottom: 4px;
-	z-index: 5;
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	gap: 6px 12px;
-	pointer-events: none;
-}
-
-.wb-taskbar__item {
-	pointer-events: auto;
-	display: inline-flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 2px;
-	width: 72px;
-	padding: 4px;
-	background: transparent;
-	border: 1px dotted transparent;
-	color: #fff;
-	text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
-	cursor: pointer;
-	font: inherit;
-	font-size: 11px;
-}
-
-.wb-taskbar__item:hover {
-	border-color: rgba(255, 255, 255, 0.5);
-}
-
-.wb-taskbar__item > span:first-child {
-	font-size: 26px;
-	line-height: 1;
-}
-
-/* ── Menu bar & drop-downs ──────────────────────────────────────── */
-.wb-menubar {
-	display: flex;
-	height: 22px;
-	background: #fff;
-	color: #000;
-	border-bottom: 1px solid var(--wb-line);
-	font-size: 12px;
-}
-
-.wb-menubar__group {
-	position: relative;
-}
-
-.wb-menubar__label {
-	padding: 0 8px;
-	line-height: 22px;
-	background: transparent;
-	border: none;
-	color: #000;
-	cursor: pointer;
-	font: inherit;
-}
-
-.wb-menubar__label:hover,
-.wb-menubar__label.is-open {
-	background: var(--wb-select);
-	color: var(--wb-select-text);
-}
-
-.wb-menu {
-	position: absolute;
-	top: 100%;
-	left: 0;
-	z-index: 1000;
-	min-width: 150px;
-	padding: 0;
-	background: #fff;
-	border: 1px solid var(--wb-title-active);
-}
-
-.wb-contextmenu,
-.wb-menu {
-	color: #000;
-}
-
-.wb-contextmenu {
-	position: fixed;
-	z-index: 100000;
-	min-width: 140px;
-	padding: 0;
-	background: #fff;
-	border: 1px solid var(--wb-line);
-	box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
-}
-
-.wb-contextmenu__item,
-.wb-menu__item {
-	display: block;
-	width: 100%;
-	text-align: left;
-	padding: 4px 18px 4px 10px;
-	background: transparent;
-	border: none;
-	font: inherit;
-	color: #000;
-	cursor: pointer;
-	white-space: nowrap;
-}
-
-.wb-contextmenu__item:hover,
-.wb-menu__item:hover:not(:disabled) {
-	background: var(--wb-select);
-	color: var(--wb-select-text);
-}
-
-.wb-menu__item:disabled {
-	color: var(--wb-disabled);
-	cursor: default;
-}
-
-.wb-menu__separator {
-	height: 0;
-	margin: 3px 2px;
-	border-top: 1px solid var(--wb-disabled);
+.agent-panel__empty {
+	color: #808080;
 }

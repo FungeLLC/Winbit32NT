@@ -44,12 +44,12 @@ export const MenuBar = ({ menu }: { menu: MenuDef[] }) => {
 	}, [openIndex]);
 
 	return (
-		<div className="wb-menubar" role="menubar" ref={ref} data-testid="wb-menubar">
+		<div className="menubar" role="menubar" ref={ref} data-testid="wb-menubar">
 			{menu.map((group, index) => (
-				<div className="wb-menubar__group" key={group.label}>
+				<span className="menuitem-group" key={group.label}>
 					<button
 						type="button"
-						className={`wb-menubar__label${openIndex === index ? ' is-open' : ''}`}
+						className={`menuitem${openIndex === index ? ' is-open' : ''}`}
 						aria-haspopup="menu"
 						aria-expanded={openIndex === index}
 						onClick={() => setOpenIndex(openIndex === index ? null : index)}
@@ -57,17 +57,17 @@ export const MenuBar = ({ menu }: { menu: MenuDef[] }) => {
 						{group.label}
 					</button>
 					{openIndex === index ? (
-						<div className="wb-menu" role="menu">
+						<div className="submenu" role="menu">
 							{group.items.map((entry, entryIndex) =>
 								isSeparator(entry) ? (
 									// eslint-disable-next-line react/no-array-index-key
-									<div key={`sep-${entryIndex}`} className="wb-menu__separator" role="separator" />
+									<div key={`sep-${entryIndex}`} className="submenu-separator" role="separator" />
 								) : (
 									<button
 										key={entry.label}
 										type="button"
 										role="menuitem"
-										className="wb-menu__item"
+										className="submenuitem"
 										disabled={entry.disabled}
 										onClick={() => {
 											setOpenIndex(null);
@@ -80,7 +80,7 @@ export const MenuBar = ({ menu }: { menu: MenuDef[] }) => {
 							)}
 						</div>
 					) : null}
-				</div>
+				</span>
 			))}
 		</div>
 	);
