@@ -33,7 +33,11 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
    `react-draggable`/`findDOMNode`; the grips show the original's little black
    corner marks); minimised windows drop to **icons along the desktop foot** (the
    classic look); plus the context menu, a background layer
-   and the composable `MenuBar`. The theme ships at
+   and the composable `MenuBar`. The sheet also carries the original's
+   **16px retro scrollbars** (silver bevelled thumb + arrow buttons, dithered
+   track — scoped to `.winbit-desktop` so the host page keeps its own) and the
+   **classic `DialogBox`** (`.dialog-border` navy frame, always-navy title,
+   default OK/Cancel, Enter/Escape handling). The theme ships at
    `@winbit32/desktop/desktop.css`; the class names are carried inline so the
    chrome renders without it, and `data-testid` hooks back the test suite.
 

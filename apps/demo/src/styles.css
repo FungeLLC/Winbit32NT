@@ -1,7 +1,8 @@
-/* Demo-only styles: page reset, the Program Manager launcher, and the four
- * apps. The retro window chrome (title bars, borders, menus, taskbar) comes
- * from @winbit32/desktop/desktop.css — a straight port of the original
- * WINBIT32 win3.css. These styles only cover the app *interiors*. */
+/* Demo-only styles: page reset, the Program Manager launcher, and the app
+ * interiors. The retro window chrome (title bars, borders, menus, taskbar,
+ * dialogs, scrollbars) comes from @winbit32/desktop/desktop.css — a straight
+ * port of the original WINBIT32 win3.css. App interiors follow the original
+ * apps: white, plain controls, Courier where the original used it. */
 
 html,
 body,
@@ -14,7 +15,7 @@ body {
 	font-family: 'play', 'FixedSys', Consolas, 'Courier New', monospace;
 }
 
-/* Classic raised push-button used inside apps — outset, presses to inset. */
+/* Classic raised push-button (the win3.css dialog-button look) for app CTAs. */
 .button-3d {
 	font: inherit;
 	padding: 3px 12px;
@@ -38,170 +39,130 @@ body {
 	min-height: 0;
 }
 
+/* As the original ProgGroup: a bare flex-wrap; each icon carries its own
+   padding. The window interior is already white. */
 .program-manager {
-	padding: 12px;
-	gap: 4px 10px;
 	align-content: flex-start;
-	background: #fff;
+	flex: 1;
 }
 
-.program-manager .program-icon {
-	border: 1px dotted transparent;
-}
-
-.program-manager .program-icon:hover {
-	border-color: #808080;
-}
-
-.about-overlay {
-	position: absolute;
-	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: rgba(0, 0, 0, 0.35);
-	z-index: 10;
-}
-
-.about-dialog {
-	max-width: 320px;
-	padding: 14px;
-	background: #cdcdcd;
-	border: 2px outset #c0c0c0;
-	font-size: 12px;
-}
-
-.about-dialog__title {
-	font-weight: 700;
-	margin-bottom: 6px;
-}
-
-.about-dialog p {
-	margin: 0 0 8px;
-}
-
-.about-dialog__buttons {
-	display: flex;
-	justify-content: center;
-}
-
-/* ── Calculator ─────────────────────────────────────────────────── */
+/* ── Calculator (as the original Calculator.css) ────────────────── */
 .calc {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
 	height: 100%;
 	box-sizing: border-box;
-	padding: 6px;
-	background: #c0c0c0;
+	background-color: #fff;
 }
 
 .calc__display {
-	font-family: 'Courier New', monospace;
-	font-size: 18px;
+	width: 100%;
+	height: 50px;
+	min-height: 50px;
+	font-size: 2em;
+	font-family: inherit;
 	text-align: right;
-	padding: 6px 8px;
 	border: none;
-	background: #fff;
-	box-shadow:
-		inset 1px 1px 0 #808080,
-		inset -1px -1px 0 #fff,
-		inset 2px 2px 0 #000;
+	border-bottom: 1px solid #ccc;
+	border-radius: 10px;
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+	box-sizing: border-box;
+	padding: 0 10px;
 }
 
 .calc__keys {
+	width: 100%;
+	flex: 1;
+	min-height: 200px;
+	max-height: 300px;
+	box-sizing: border-box;
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
-	gap: 4px;
-	flex: 1;
+	grid-gap: 1px;
+	padding: 1px;
+	background-color: #f4f4f4;
+	border-radius: 10px;
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
 .calc__key {
 	font: inherit;
-	font-size: 16px;
 	color: #000;
-	background: #c0c0c0;
-	border: 2px outset #c0c0c0;
-	cursor: pointer;
+	background: #f5f5f5;
+	border: 1px solid #bbb;
+	border-radius: 3px;
 }
 
 .calc__key:active {
-	border-style: inset;
+	background: #e0e0e0;
 }
 
-.calc__key--fn {
-	font-size: 13px;
-}
-
-.calc__key--eq {
-	background: #000080;
-	color: #fff;
-	border-color: #000080;
-}
-
-/* ── Clock ──────────────────────────────────────────────────────── */
+/* ── Clock (as the original Clock.css) ──────────────────────────── */
 .clock {
+	width: 100%;
+	height: 100%;
+	padding: 20px;
+	background-color: #f0f0f0;
+	border-radius: 10px;
+	text-align: center;
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	height: 100%;
-	box-sizing: border-box;
-	padding: 10px;
-}
-
-.clock__time {
-	font-family: 'Courier New', monospace;
-	font-size: 34px;
-	font-weight: 700;
+	font-family: 'Courier New', Courier, monospace;
 }
 
 .clock__date {
-	font-size: 13px;
+	font-size: 1.5em;
+}
+
+.clock__time {
+	font-size: 3em;
+	flex-grow: 1;
+	justify-content: center;
+	display: flex;
+	flex-direction: column;
 }
 
 .clock__note {
-	font-size: 12px;
-	color: #000080;
+	font-size: 0.8em;
+	margin-top: 6px;
 }
 
-/* ── Notepad ────────────────────────────────────────────────────── */
+/* ── Notepad (plain white, as the original) ─────────────────────── */
 .notepad {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
 	box-sizing: border-box;
+	background: #fff;
 }
 
 .notepad__area {
 	flex: 1;
 	resize: none;
 	border: none;
+	outline: none;
 	padding: 6px;
 	font-family: 'Courier New', monospace;
-	font-size: 13px;
-	box-shadow:
-		inset 1px 1px 0 #808080,
-		inset -1px -1px 0 #fff;
+	font-size: 14px;
+	background: #fff;
 }
 
 .notepad__status {
 	padding: 3px 6px;
 	font-size: 12px;
-	background: #c0c0c0;
-	box-shadow: inset 0 1px 0 #808080;
+	border-top: 1px solid #ccc;
+	background: #f4f4f4;
 }
 
-/* ── Paint ──────────────────────────────────────────────────────── */
+/* ── Paintbrush ─────────────────────────────────────────────────── */
 .paint {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
 	box-sizing: border-box;
-	gap: 4px;
-	padding: 4px;
-	background: #c0c0c0;
+	background: #fff;
 }
 
 .paint__toolbar {
@@ -209,6 +170,9 @@ body {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px;
+	padding: 4px 6px;
+	border-bottom: 1px solid #ccc;
+	background: #f4f4f4;
 }
 
 .paint__swatch {
@@ -237,9 +201,6 @@ body {
 	background: #fff;
 	cursor: crosshair;
 	touch-action: none;
-	box-shadow:
-		inset 1px 1px 0 #808080,
-		inset -1px -1px 0 #fff;
 }
 
 /* ── SecTools (BIP-39 + Shamir) ─────────────────────────────────── */
@@ -248,14 +209,16 @@ body {
 	flex-direction: column;
 	height: 100%;
 	box-sizing: border-box;
-	background: #c0c0c0;
-	font-size: 12px;
+	background: #fff;
+	font-size: 13px;
 }
 
 .sectools__tabs {
 	display: flex;
 	gap: 2px;
 	padding: 4px 4px 0;
+	border-bottom: 1px solid #ccc;
+	background: #f4f4f4;
 }
 
 .sectools__tabs .button-3d.is-active {
@@ -268,8 +231,8 @@ body {
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	padding: 6px;
+	gap: 5px;
+	padding: 8px;
 	overflow: auto;
 }
 
@@ -296,14 +259,11 @@ body {
 
 .sectools__area,
 .sectools__input {
-	font-family: 'Courier New', monospace;
-	font-size: 12px;
+	font-family: 'Courier New', Courier, monospace;
+	font-size: 14px;
 	padding: 4px 6px;
-	border: none;
+	border: 1px solid #000;
 	background: #fff;
-	box-shadow:
-		inset 1px 1px 0 #808080,
-		inset -1px -1px 0 #fff;
 	resize: vertical;
 	width: 100%;
 	box-sizing: border-box;
@@ -313,10 +273,7 @@ body {
 .sectools__select {
 	font: inherit;
 	background: #fff;
-	border: none;
-	box-shadow:
-		inset 1px 1px 0 #808080,
-		inset -1px -1px 0 #fff;
+	border: 1px solid #000;
 	padding: 2px 4px;
 }
 
@@ -333,15 +290,13 @@ body {
 	white-space: pre-wrap;
 	word-break: break-all;
 	font-family: 'Courier New', monospace;
-	font-size: 11px;
-	background: #fff;
-	box-shadow:
-		inset 1px 1px 0 #808080,
-		inset -1px -1px 0 #fff;
+	font-size: 12px;
+	background: #f8f8f8;
+	border: 1px solid #ccc;
 }
 
 .sectools__result {
 	font-family: 'Courier New', monospace;
-	font-size: 11px;
+	font-size: 12px;
 	word-break: break-all;
 }

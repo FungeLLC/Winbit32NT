@@ -22,6 +22,8 @@ export {
 	type MenuSeparator,
 } from './MenuBar.js';
 
+export { DialogBox, type DialogBoxProps, type DialogButton } from './DialogBox.js';
+
 export {
 	clamp,
 	clampPosition,

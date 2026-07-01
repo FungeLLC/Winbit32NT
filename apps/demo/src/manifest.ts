@@ -115,14 +115,14 @@ const apps: Program[] = [
 	},
 	{
 		progName: 'paint.exe',
-		title: 'Paint',
+		title: 'Paintbrush',
 		icon: '🎨',
 		component: Paint,
 		initialPosition: { x: 'auto', y: 'auto', width: 600, height: 430 },
 		commands: [
 			{
 				name: 'paint_random_colour',
-				title: 'Paint: Random Colour',
+				title: 'Paintbrush: Random Colour',
 				description: 'Return a random hex colour string, e.g. "#3fa9c2".',
 				app: 'paint.exe',
 				custody: 'none',
@@ -144,27 +144,48 @@ const apps: Program[] = [
 	},
 ];
 
+/** Project an app list into the launcher-item shape a program group renders. */
+const toItems = (programs: Program[]) =>
+	programs.map((app) => ({
+		progName: app.progName,
+		title: app.title,
+		icon: String(app.icon ?? '🪟'),
+	}));
+
 /**
- * Build the demo manifest: Program Manager (the shell) plus the four apps.
- * Program Manager opens by default, cannot be closed, and carries the app list
- * as `params.items` so it renders the launcher icons — no desktop icons.
+ * Build the demo manifest: Program Manager (the shell) plus the apps.
+ * Program Manager opens by default, cannot be closed, and carries its program
+ * groups as `params.groups` — Accessories opens, Security starts as a
+ * minimised `▦` icon, exactly the original Program Manager look. No desktop
+ * icons.
  */
 export const createManifest = (): Manifest => {
+	const isSecurity = (app: Program) => app.progName === 'sectools.exe';
 	const progman: Program = {
 		progName: 'progman.exe',
 		title: 'Program Manager',
-		icon: '🗂️',
+		icon: '💾',
 		component: ProgramManager,
 		defaultOpen: true,
 		unCloseable: true,
 		invisibleToHash: true,
-		initialPosition: { x: 'auto', y: 'auto', width: 470, height: 360 },
+		// A touch taller than the original's 395×340 so the minimised group
+		// icons stay visible below the open Accessories group.
+		initialPosition: { x: 5, y: 5, width: 460, height: 420 },
 		params: {
-			items: apps.map((app) => ({
-				progName: app.progName,
-				title: app.title,
-				icon: String(app.icon ?? '🪟'),
-			})),
+			groups: [
+				{
+					name: 'accessories.grp',
+					label: 'Accessories',
+					open: true,
+					items: toItems(apps.filter((app) => !isSecurity(app))),
+				},
+				{
+					name: 'security.grp',
+					label: 'Security',
+					items: toItems(apps.filter(isSecurity)),
+				},
+			],
 		},
 	};
 	return [progman, ...apps];

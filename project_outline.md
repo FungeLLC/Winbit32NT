@@ -83,11 +83,12 @@ layers (each its own commit, all tested):
    `requestOpenWindow` event. Vault coupling replaced by `onWindowOpen`/
    `onWindowClose` lifecycle callbacks.
 5. **Window chrome** (`shell/WindowManager.tsx`, `shell/MenuBar.tsx`,
-   `shell/geometry.ts`) — a **faithful port of the original WINBIT32 window
-   system**: it emits the *same* DOM and class names (`.window-manager >
-   .window-border > .window > (.title + .window-content)`, `.taskbar`,
-   `.context-menu`, `.menubar`) so `styles/desktop.css` — a straight port of the
-   original `win3.css` — skins it exactly like before (`data-testid` hooks remain
+   `shell/DialogBox.tsx`, `shell/geometry.ts`) — a **faithful port of the
+   original WINBIT32 window system**: it emits the *same* DOM and class names
+   (`.window-manager > .window-border > .window > (.title + .window-content)`,
+   `.taskbar`, `.context-menu`, `.menubar`, `.dialog-border`) so
+   `styles/desktop.css` — a straight port of the original `win3.css` +
+   `scrollbar.css` — skins it exactly like before (`data-testid` hooks remain
    for the tests). Windows NT 3.51 / Program Manager era: a solid navy title bar
    that goes **white when inactive**, a **centred** title, a left `—`
    control-menu box (single-click = context menu, double-click = close), and — on
@@ -98,16 +99,21 @@ layers (each its own commit, all tested):
    Frames **drag by the title text** and **resize from all four corners**, the
    grips showing the original's **little black corner marks** (the 29×29 outlined
    `.handle`s); the title-bar buttons are 26px (content-box) so they fill the bar
-   as the original's do. Double-click the title to maximise; minimised windows
-   sit as **icons along the desktop foot** (the `.taskbar`); plus a context menu,
-   a desktop **background
-   layer** (`children`) and the composable `MenuBar`. Window components get `run`
+   as the original's do; `auto` placement cascades 5px per window as the original
+   did. Double-click the title to maximise; minimised windows
+   sit as **icons along the desktop foot** (the `.taskbar`, tucked *behind* open
+   windows); plus a context menu, a desktop **background
+   layer** (`children`), the composable `MenuBar`, the classic **`DialogBox`**
+   modal (navy `.dialog-border` frame, always-navy title, default OK/Cancel,
+   Enter/Escape/backdrop handling, decorative corner marks) and the original's
+   **16px retro scrollbars** (silver bevelled thumb, arrow buttons, dithered
+   track — scoped to `.winbit-desktop`). Window components get `run`
    (the bus). An integration test proves a
    window button and `toToolDescriptors` reach the same handler. The default
    theme ships at `@winbit32/desktop/desktop.css` (load the "Play" web font for
    the authentic face; a monospace fallback is fine).
 
-78 desktop tests (state/manifest/hooks/brain/integration/geometry/menubar).
+82 desktop tests (state/manifest/hooks/brain/integration/geometry/menubar/dialog).
 React is a peer dep (`^18.2 || ^19`); jsdom + testing-library +
 @vitejs/plugin-react for the React suites; vitest aliases `@winbit32/*` to
 source.
@@ -139,29 +145,29 @@ was) plus the first keyless-crypto app, **SecTools**:
   agent commands. All local, keyless, offline.
 - **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
   (File / Help) over a **nested `WindowManager`** (the MDI workspace). Programs
-  live in group *sub-windows* — the demo ships one **Accessories** group holding
-  the classic apps — each a real draggable / resizable / minimisable window
-  (`ProgramGroup`, a port of the original `ProgGroup`). Its `.program-icon` tiles
-  **open on click**, calling the *parent* desktop's `open` (handed down as a
-  param) so apps launch on the main desktop, not inside the group. Minimising a
-  group drops it to a **group icon** in the workspace, exactly like the original.
-  This is the proof that sub-windows work. Program Manager opens
-  by default, is `unCloseable` and `invisibleToHash`, and carries the app list
-  as `params.items`. **There are no desktop icons** — every app launches from
+  live in group *sub-windows* declared on the manifest node as `params.groups` —
+  the demo ships an **Accessories** group (open: the classic apps) and a
+  **Security** group (starts as a minimised `▦` icon along the workspace foot,
+  the original Program Manager look) — each a real draggable / resizable /
+  minimisable window (`ProgramGroup`, a port of the original `ProgGroup`). Its
+  `.program-icon` tiles **open on click**, calling the *parent* desktop's `open`
+  (handed down as a param) so apps launch on the main desktop, not inside the
+  group. "About" opens the classic **`DialogBox`** (navy frame, OK). Program
+  Manager opens by default at the original's 5,5, is `unCloseable` and
+  `invisibleToHash`. **There are no desktop icons** — every app launches from
   here, the way the original did.
 
 The whole manifest is registered with one `registerManifestCommands` call, so
 every app's commands are simultaneously GUI buttons and MCP tools. Verified
-in a real browser: Program Manager opens as the shell, hosting a nested
-Accessories **group sub-window** whose icons launch apps on the *main* desktop
-(verified: clicking Notepad opens it on the top-level desktop, not inside the
-group); the group drags, resizes and **minimises to a group icon** in the
-workspace. Title bars carry `— … AI ? ▼ ▲` in the original's order, the active
-window shows a navy title while the rest go white, the File dropdown and context
-menu render as the original, the resize grips show the **little black corner
-marks** and the title-bar buttons fill the bar (26px), the AI button lists an
-app's agent commands, and there are no console errors. 127 tests pass; Vite
-build + `tsc --noEmit` are clean.
+in a real browser: Program Manager opens as the shell hosting the two program
+groups (Accessories open, Security minimised to a `▦` icon that restores on
+click); group icons launch apps on the *main* desktop; groups drag, resize
+(showing the **16px retro scrollbars** when content overflows) and minimise.
+Title bars carry `— … AI ? ▼ ▲` in the original's order, the active window
+shows a navy title while the rest go white, dialogs render the original
+`.dialog-border` chrome, app interiors match the original apps (white
+Calculator grid, Courier Clock, plain Notepad), and there are no console
+errors. 162 tests pass; Vite build + `tsc --noEmit` are clean.
 
 ## Decisions log
 
@@ -226,8 +232,8 @@ build + `tsc --noEmit` are clean.
   icons. It is `defaultOpen` + `unCloseable` — it is the shell. It hosts a
   **nested `WindowManager`** (proving the windowing recurses): program groups are
   sub-windows and group icons call the *parent* `open` so apps land on the main
-  desktop. The demo ships one Accessories group; multiple groups + drag-between
-  are a later polish.
+  desktop. The demo ships two groups (Accessories open, Security minimised to a
+  `▦` icon, as the original booted); drag-between-groups is a later polish.
 - **Headless-first: agents drive commands, not windows.** Per the brief ("agents
   should be able to do everything headless"), the command bus is the whole agent
   surface — there is deliberately **no** "agent controls a specific live window"
@@ -268,6 +274,8 @@ build + `tsc --noEmit` are clean.
    Phrase Hunter; each registers its commands on the bus.
 4. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
    published consumers get `@winbit32/desktop/desktop.css` without `src`.
-5. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon
-   and parent-open launching are **done** (demo ships an Accessories group).
-   Remaining: multiple groups (Main / Accessories / …) and drag-between-groups.
+5. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon,
+   parent-open launching and **multiple groups** are **done** (demo boots like
+   the original: Accessories open + Security as a minimised `▦` icon, groups
+   declared as `params.groups` on the manifest node).
+   Remaining: drag-between-groups.

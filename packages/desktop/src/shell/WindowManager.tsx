@@ -85,12 +85,13 @@ const DEFAULT_LABELS: ContextMenuLabels = {
 	tile: 'Tile',
 };
 
-const DEFAULT_SIZE: Size = { width: 360, height: 420 };
+const DEFAULT_SIZE: Size = { width: 350, height: 400 };
 
-/** Resolve a window's initial box, cascading when placement is `auto`. */
+/** Resolve a window's initial box, cascading when placement is `auto`
+ * (the original's 5px-per-window diagonal). */
 const resolvePlacement = (window: WindowInstance): Box => {
 	const placement = window.initialPosition;
-	const cascade = 16 + (window.zIndex % 16) * 24;
+	const cascade = 5 + (window.zIndex % 40) * 5;
 	const x = !placement || placement.x === 'auto' ? cascade : placement.x;
 	const y = !placement || placement.y === 'auto' ? cascade : placement.y;
 	return {

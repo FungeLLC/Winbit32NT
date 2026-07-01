@@ -78,12 +78,14 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
 - `@winbit32/desktop` — a pure window-state model, the app manifest bound to the
   bus, the React state layer, the WindowManager brain, and the **NT 3.51 chrome**
   — a faithful port of the original WINBIT32 window system (same DOM/class names,
-  `desktop.css` ported straight from `win3.css`): navy/inactive-white title bars,
-  centred titles, `—` control box, title-bar `AI ? ▼ ▲` (agent / help / min /
-  max, the original's order, sized to fill the bar); drag by the title text;
-  resize from any corner (the little black corner marks); double-click-maximise;
-  minimise-to-desktop-foot (`.taskbar`); context menu; `MenuBar`; nesting (an
-  MDI workspace inside a window); themeable via `@winbit32/desktop/desktop.css`.
+  `desktop.css` ported straight from `win3.css` + `scrollbar.css`): navy/
+  inactive-white title bars, centred titles, `—` control box, title-bar
+  `AI ? ▼ ▲` (agent / help / min / max, the original's order, sized to fill the
+  bar); drag by the title text; resize from any corner (the little black corner
+  marks); double-click-maximise; minimise-to-desktop-foot (`.taskbar`); context
+  menu; `MenuBar`; the classic **`DialogBox`** modal; the **16px retro
+  scrollbars**; nesting (an MDI workspace inside a window); themeable via
+  `@winbit32/desktop/desktop.css`.
 - `@winbit32/sectools-core` — the first crypto-adjacent module: local, keyless
   **BIP-39 phrase hygiene** and **Shamir secret sharing** as pure functions plus
   five ready-made command descriptors (`phrase_validate`, `phrase_complete`,
@@ -91,11 +93,14 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   `winbit32_*` MCP tools. Same `shamirs-secret-sharing` library as the deployed
   server (byte-compatible shares); pure/browser-safe, no polyfills.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
-  Paint**) plus **Security Tools** (the SecTools GUI), launched from a **Program
-  Manager** shell (no desktop icons) whose apps live in a nested **Accessories**
-  program group (a sub-window). SecTools' Generate/Validate and Shamir
-  Split/Combine buttons run the very commands its title-bar **AI** button lists —
-  proving the GUI↔command-bus↔MCP loop with real crypto. `npm run dev`.
+  Paintbrush**) plus **Security Tools** (the SecTools GUI), launched from a
+  **Program Manager** shell (no desktop icons) with real program groups: an
+  **Accessories** group opens, a **Security** group starts as a minimised `▦`
+  icon — the original Program Manager look. App interiors follow the original
+  apps (white Calculator grid, Courier Clock, plain Notepad). SecTools'
+  Generate/Validate and Shamir Split/Combine buttons run the very commands its
+  title-bar **AI** button lists — proving the GUI↔command-bus↔MCP loop with
+  real crypto. `npm run dev`.
 
 Next: agent control of a specific live window, then more crypto app ports —
 the Cosigner (already proven standalone at `winbit32.com/cosign`) and the
