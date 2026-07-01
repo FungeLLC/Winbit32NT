@@ -21,6 +21,9 @@ This is ours.
 - **`@winbit32/desktop`** (landed): the window system — pure window-state
   model, app manifest bound to the bus, React state layer, the WindowManager
   brain + a minimal rendering component — as its own package.
+- **`@winbit32/sectools-core`** (landed): the first crypto-adjacent module —
+  local, keyless BIP-39 phrase hygiene + Shamir secret sharing as pure functions
+  and five command descriptors mirroring the live `winbit32_*` MCP tools.
 - **Apps**: copied out of the WINBIT32 monolith one at a time, improved only
   where cheap. Each ships a command module registered on the bus.
 - **No doritokit in the core**: exchange/wallet sit behind
@@ -111,9 +114,9 @@ source.
 
 ## The demo (landed)
 
-`apps/demo` — a runnable Vite app that mounts `<WindowManager>` with four
-classic shake-down apps, **before any crypto**, exactly as the original
-WINBIT32 desktop was first proven:
+`apps/demo` — a runnable Vite app that mounts `<WindowManager>` with the
+classic shake-down apps (proven first, exactly as the original WINBIT32 desktop
+was) plus the first keyless-crypto app, **SecTools**:
 
 - **Notepad** — textarea backed by isolated state (survives minimise). Menu
   drives the bus: `notepad_stats` (word count) and `clock_now` (insert
@@ -127,6 +130,13 @@ WINBIT32 desktop was first proven:
   malformed input).
 - **Paint** — freehand canvas (pointer drawing inside a draggable/resizable
   frame — a real windowing stress-test); `paint_random_colour` on the bus.
+- **Security Tools** (`sectools.exe`) — the first crypto-adjacent app: a
+  two-tab (Phrase / Shamir) window whose buttons run the five
+  `@winbit32/sectools-core` commands. Generate/Validate/Find-checksum-word call
+  `phrase_*`; Split/Combine call `shamir_*`. Verified end-to-end in the browser:
+  Generate → a valid 12-word phrase; Split `deadbeefcafe1234` (5, threshold 3) →
+  Combine reconstructs it exactly; the title-bar **AI** button lists all five as
+  agent commands. All local, keyless, offline.
 - **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
   (File / Help) over a **nested `WindowManager`** (the MDI workspace). Programs
   live in group *sub-windows* — the demo ships one **Accessories** group holding
@@ -141,7 +151,7 @@ WINBIT32 desktop was first proven:
   here, the way the original did.
 
 The whole manifest is registered with one `registerManifestCommands` call, so
-all four apps' commands are simultaneously GUI buttons and MCP tools. Verified
+every app's commands are simultaneously GUI buttons and MCP tools. Verified
 in a real browser: Program Manager opens as the shell, hosting a nested
 Accessories **group sub-window** whose icons launch apps on the *main* desktop
 (verified: clicking Notepad opens it on the top-level desktop, not inside the
@@ -244,14 +254,18 @@ build + `tsc --noEmit` are clean.
 
 ## Next
 
-1. **Live-window agent control** — the per-app store pattern so a command can
+1. **SecTools command modules** (phrase + Shamir — local, keyless) — **done**
+   (`@winbit32/sectools-core` + the `sectools.exe` demo app). Five commands
+   mirror the live `winbit32_*` tools; the UI↔MCP loop is verified in-browser
+   (Generate/Validate + Shamir Split→Combine round-trip; AI button lists all
+   five). Byte-compatible with `winbit32MCP` (same `shamirs-secret-sharing`).
+   Remaining stretch: a thin NT-MCP entry that `toToolDescriptors` → mounts them,
+   run head-to-head against the deployed server.
+2. **Live-window agent control** — the per-app store pattern so a command can
    drive a *specific open window* (e.g. set the active Notepad's text), the
    honest next step past the demo's pure commands.
-2. **First app ports** — Cosigner (self-contained, proven standalone) + one
-   trivial app; each registers its commands on the bus.
-3. **SecTools command modules** (phrase + Shamir — local, keyless) to mirror
-   the live `winbit32_*` tools and validate the end-to-end UI↔MCP loop against
-   `winbit32MCP`.
+3. **First app ports** — Cosigner (self-contained, proven standalone) + the
+   Phrase Hunter; each registers its commands on the bus.
 4. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
    published consumers get `@winbit32/desktop/desktop.css` without `src`.
 5. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon

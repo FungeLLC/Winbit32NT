@@ -2,6 +2,7 @@
 	"files": [],
 	"references": [
 		{ "path": "packages/command-bus" },
+		{ "path": "packages/sectools-core" },
 		{ "path": "packages/desktop" }
 	]
 }

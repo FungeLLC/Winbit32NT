@@ -41,9 +41,10 @@ wallet engine is `@winbit32/wallet-kit`.
 ```
 packages/
   command-bus/   @winbit32/command-bus — the command kernel (this is the core)
+  sectools-core/ @winbit32/sectools-core — keyless BIP-39 + Shamir commands
   desktop/       @winbit32/desktop — the window system + retro chrome
 apps/
-  demo/          @winbit32/demo — runnable desktop with the classic apps
+  demo/          @winbit32/demo — runnable desktop with the classic + SecTools apps
 ```
 
 More packages land per the roadmap: the apps are copied over one at a time.
@@ -83,15 +84,22 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   resize from any corner (the little black corner marks); double-click-maximise;
   minimise-to-desktop-foot (`.taskbar`); context menu; `MenuBar`; nesting (an
   MDI workspace inside a window); themeable via `@winbit32/desktop/desktop.css`.
+- `@winbit32/sectools-core` — the first crypto-adjacent module: local, keyless
+  **BIP-39 phrase hygiene** and **Shamir secret sharing** as pure functions plus
+  five ready-made command descriptors (`phrase_validate`, `phrase_complete`,
+  `phrase_generate`, `shamir_split`, `shamir_combine`) that mirror the live
+  `winbit32_*` MCP tools. Same `shamirs-secret-sharing` library as the deployed
+  server (byte-compatible shares); pure/browser-safe, no polyfills.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
-  Paint**) launched from a **Program Manager** shell (no desktop icons) whose
-  apps live in a nested **Accessories** program group (a sub-window), proving the
-  windowing (incl. sub-windows) and the GUI↔command-bus loop before any crypto.
-  `npm run dev`.
+  Paint**) plus **Security Tools** (the SecTools GUI), launched from a **Program
+  Manager** shell (no desktop icons) whose apps live in a nested **Accessories**
+  program group (a sub-window). SecTools' Generate/Validate and Shamir
+  Split/Combine buttons run the very commands its title-bar **AI** button lists —
+  proving the GUI↔command-bus↔MCP loop with real crypto. `npm run dev`.
 
-Next: agent control of a specific live window, then the first crypto app ports —
+Next: agent control of a specific live window, then more crypto app ports —
 the Cosigner (already proven standalone at `winbit32.com/cosign`) and the
-keyless SecTools. The migration plan and sequencing live in the original repo's
+Phrase Hunter. The migration plan and sequencing live in the original repo's
 [ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
 
 ## Licence

@@ -241,3 +241,107 @@ body {
 		inset 1px 1px 0 #808080,
 		inset -1px -1px 0 #fff;
 }
+
+/* ── SecTools (BIP-39 + Shamir) ─────────────────────────────────── */
+.sectools {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	box-sizing: border-box;
+	background: #c0c0c0;
+	font-size: 12px;
+}
+
+.sectools__tabs {
+	display: flex;
+	gap: 2px;
+	padding: 4px 4px 0;
+}
+
+.sectools__tabs .button-3d.is-active {
+	border-style: inset;
+	font-weight: 700;
+}
+
+.sectools__panel {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px;
+	overflow: auto;
+}
+
+.sectools__label {
+	font-weight: 700;
+}
+
+.sectools__row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.sectools__spacer {
+	flex: 1 1 auto;
+}
+
+.sectools__inline {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.sectools__area,
+.sectools__input {
+	font-family: 'Courier New', monospace;
+	font-size: 12px;
+	padding: 4px 6px;
+	border: none;
+	background: #fff;
+	box-shadow:
+		inset 1px 1px 0 #808080,
+		inset -1px -1px 0 #fff;
+	resize: vertical;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.sectools__num,
+.sectools__select {
+	font: inherit;
+	background: #fff;
+	border: none;
+	box-shadow:
+		inset 1px 1px 0 #808080,
+		inset -1px -1px 0 #fff;
+	padding: 2px 4px;
+}
+
+.sectools__num {
+	width: 56px;
+}
+
+.sectools__out {
+	margin: 0;
+	padding: 5px 6px;
+	min-height: 40px;
+	max-height: 140px;
+	overflow: auto;
+	white-space: pre-wrap;
+	word-break: break-all;
+	font-family: 'Courier New', monospace;
+	font-size: 11px;
+	background: #fff;
+	box-shadow:
+		inset 1px 1px 0 #808080,
+		inset -1px -1px 0 #fff;
+}
+
+.sectools__result {
+	font-family: 'Courier New', monospace;
+	font-size: 11px;
+	word-break: break-all;
+}

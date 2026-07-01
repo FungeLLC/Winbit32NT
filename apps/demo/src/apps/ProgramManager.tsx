@@ -45,7 +45,7 @@ export const ProgramManager = ({ params, open }: WindowComponentProps) => {
 				component: ProgramGroup,
 				defaultOpen: true,
 				unCloseable: true,
-				initialPosition: { x: 8, y: 8, width: 372, height: 236 },
+				initialPosition: { x: 8, y: 8, width: 410, height: 280 },
 				params: { items, label: 'Accessories', open },
 			},
 		],

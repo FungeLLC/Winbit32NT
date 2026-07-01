@@ -8,12 +8,14 @@
  */
 
 import type { Manifest, Program } from '@winbit32/desktop';
+import { createSecToolsCommands } from '@winbit32/sectools-core';
 
 import { Calculator } from './apps/Calculator.js';
 import { Clock } from './apps/Clock.js';
 import { Notepad } from './apps/Notepad.js';
 import { Paint } from './apps/Paint.js';
 import { ProgramManager } from './apps/ProgramManager.js';
+import { SecTools } from './apps/SecTools.js';
 import { evaluate } from './apps/calc/evaluate.js';
 
 interface NotepadStats {
@@ -129,6 +131,17 @@ const apps: Program[] = [
 			},
 		],
 	},
+	{
+		// The first crypto-adjacent app: BIP-39 + Shamir, mirroring the live
+		// winbit32_* utility tools. Its five commands come straight from
+		// @winbit32/sectools-core — the same handlers an MCP agent would call.
+		progName: 'sectools.exe',
+		title: 'Security Tools',
+		icon: '🔐',
+		component: SecTools,
+		initialPosition: { x: 'auto', y: 'auto', width: 470, height: 400 },
+		commands: createSecToolsCommands(),
+	},
 ];
 
 /**
@@ -145,7 +158,7 @@ export const createManifest = (): Manifest => {
 		defaultOpen: true,
 		unCloseable: true,
 		invisibleToHash: true,
-		initialPosition: { x: 'auto', y: 'auto', width: 460, height: 320 },
+		initialPosition: { x: 'auto', y: 'auto', width: 470, height: 360 },
 		params: {
 			items: apps.map((app) => ({
 				progName: app.progName,

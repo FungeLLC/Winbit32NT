@@ -1,0 +1,44 @@
+{
+	"name": "@winbit32/sectools-core",
+	"version": "0.0.1",
+	"description": "Winbit32NT SecTools: local, keyless BIP-39 phrase hygiene and Shamir secret sharing as command-bus commands. Mirrors the live winbit32_* MCP utility tools; one handler serves both the desktop UI and an MCP agent.",
+	"license": "MIT",
+	"author": "Winbit32",
+	"homepage": "https://winbit32.com",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/FungeLLC/Winbit32NT.git",
+		"directory": "packages/sectools-core"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=18"
+	},
+	"dependencies": {
+		"@scure/bip39": "^2.2.0",
+		"shamirs-secret-sharing": "^2.0.1"
+	},
+	"peerDependencies": {
+		"@winbit32/command-bus": "^0.0.1"
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"clean": "rm -rf dist"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

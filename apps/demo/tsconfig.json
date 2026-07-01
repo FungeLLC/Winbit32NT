@@ -12,7 +12,8 @@
 		"sourceMap": false,
 		"paths": {
 			"@winbit32/desktop": ["../../packages/desktop/src/index.ts"],
-			"@winbit32/command-bus": ["../../packages/command-bus/src/index.ts"]
+			"@winbit32/command-bus": ["../../packages/command-bus/src/index.ts"],
+			"@winbit32/sectools-core": ["../../packages/sectools-core/src/index.ts"]
 		}
 	},
 	"include": ["src", "vite.config.ts"]
