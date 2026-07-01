@@ -92,11 +92,12 @@ layers (each its own commit, all tested):
    button (wired to the manager's `onHelp`) and **▼/▲** minimise/maximise. The AI
    button (the one modern mash-up) drops a panel of the window app's
    agent-callable commands (from `registry.list`).
-   Frames **drag by the title text** and **resize from all four corners** — the
-   grips are invisible (no black corner lines; a deliberate departure from the
-   original's bordered handles); double-click the title to maximise; minimised
-   windows sit as **icons along the desktop foot** (the `.taskbar`); plus a
-   context menu, a desktop **background
+   Frames **drag by the title text** and **resize from all four corners**, the
+   grips showing the original's **little black corner marks** (the 29×29 outlined
+   `.handle`s); the title-bar buttons are 26px (content-box) so they fill the bar
+   as the original's do. Double-click the title to maximise; minimised windows
+   sit as **icons along the desktop foot** (the `.taskbar`); plus a context menu,
+   a desktop **background
    layer** (`children`) and the composable `MenuBar`. Window components get `run`
    (the bus). An integration test proves a
    window button and `toToolDescriptors` reach the same handler. The default
@@ -147,9 +148,10 @@ Accessories **group sub-window** whose icons launch apps on the *main* desktop
 group); the group drags, resizes and **minimises to a group icon** in the
 workspace. Title bars carry `— … AI ? ▼ ▲` in the original's order, the active
 window shows a navy title while the rest go white, the File dropdown and context
-menu render as the original, the resize grips leave **no black corner lines**,
-the AI button lists an app's agent commands, and there are no console errors.
-127 tests pass; Vite build + `tsc --noEmit` are clean.
+menu render as the original, the resize grips show the **little black corner
+marks** and the title-bar buttons fill the bar (26px), the AI button lists an
+app's agent commands, and there are no console errors. 127 tests pass; Vite
+build + `tsc --noEmit` are clean.
 
 ## Decisions log
 

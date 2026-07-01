@@ -30,8 +30,8 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
    agent commands — the one modern mash-up), a **?** help button (the manager's
    `onHelp`) and **▼/▲** minimise/maximise. Frames **drag by the title text**
    and **resize from all four corners** (plain pointer events, no
-   `react-draggable`/`findDOMNode`; the grips are invisible — no black corner
-   lines); minimised windows drop to **icons along the desktop foot** (the
+   `react-draggable`/`findDOMNode`; the grips show the original's little black
+   corner marks); minimised windows drop to **icons along the desktop foot** (the
    classic look); plus the context menu, a background layer
    and the composable `MenuBar`. The theme ships at
    `@winbit32/desktop/desktop.css`; the class names are carried inline so the
@@ -185,8 +185,8 @@ via `toToolDescriptors(bus)` — one handler, two callers. That's the point.
   not wired), then **▼** minimise and **▲/⬍** maximise/restore. The active
   window's bar is navy; the rest go white — classic focus signalling.
 - **Drag** a window by its **title text** (`.title-text`, as the original did);
-  **resize** from **any of the four corner handles** (invisible grips — no black
-  corner lines); **double-click** the title to maximise/restore. Geometry maths
+  **resize** from **any of the four corner handles** (the little black corner
+  marks, as the original); **double-click** the title to maximise/restore. Geometry maths
   lives in `geometry.ts` (`clamp`, `clampPosition`, `resizeBox`, `resizeByCorner`)
   and is unit-tested — pointer wiring stays thin. Windows clamp to the desktop
   bounds.

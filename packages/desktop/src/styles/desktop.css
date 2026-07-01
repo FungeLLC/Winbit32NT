@@ -120,7 +120,9 @@
 	font-size: 12px;
 	border: outset 3px;
 	line-height: 20px;
-	box-sizing: border-box;
+	/* content-box (as the original): 20px + 3px border each side = 26px, so the
+	   buttons fill the 26px title bar. border-box shrank them to 20px. */
+	box-sizing: content-box;
 	padding: 0;
 	text-align: center;
 	cursor: pointer;
@@ -216,10 +218,14 @@
 }
 
 /* ── Resize handles (corner grips) ──────────────────────────────── */
+/* The little black corner marks (as the original): a 29×29 outlined box tucked
+   into each corner so the inner edges read as short lines in the border where
+   you grab to resize. */
 .handle {
 	position: absolute;
 	height: 29px;
 	width: 29px;
+	border: solid 1px #000;
 	touch-action: none;
 }
 

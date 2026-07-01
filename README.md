@@ -79,8 +79,8 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   — a faithful port of the original WINBIT32 window system (same DOM/class names,
   `desktop.css` ported straight from `win3.css`): navy/inactive-white title bars,
   centred titles, `—` control box, title-bar `AI ? ▼ ▲` (agent / help / min /
-  max, the original's order); drag by the title text; resize from any corner
-  (invisible grips — no black lines); double-click-maximise;
+  max, the original's order, sized to fill the bar); drag by the title text;
+  resize from any corner (the little black corner marks); double-click-maximise;
   minimise-to-desktop-foot (`.taskbar`); context menu; `MenuBar`; nesting (an
   MDI workspace inside a window); themeable via `@winbit32/desktop/desktop.css`.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
