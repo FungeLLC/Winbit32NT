@@ -52,10 +52,13 @@ Each app contributes a command module that registers onto the bus.
 ## Development
 
 Vite + npm workspaces, [Vitest](https://vitest.dev) for tests, TypeScript
-for the kernel. Node >= 18 (use Node 20/22 to avoid optional-dependency
-warnings from the toolchain).
+for the kernel. The published `@winbit32/command-bus` runs on Node >= 18, but
+the **dev toolchain needs Node >= 22.12** (Vite 8 loads its config through
+`rolldown`, which trips an array-form `util.styleText` bug on Node 21). An
+`.nvmrc` pins it — run `nvm use` first.
 
 ```bash
+nvm use             # Node 22 (see .nvmrc) — required for the toolchain
 npm install         # install workspace dev tooling
 npm test            # vitest run — all packages + apps
 npm run typecheck   # tsc -b (project references)
@@ -72,12 +75,14 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   generator and the MCP adapter, with a UI↔MCP parity test proving one handler
   is reached identically from both transports.
 - `@winbit32/desktop` — a pure window-state model, the app manifest bound to the
-  bus, the React state layer, the WindowManager brain, and the retro chrome
-  (drag / resize / maximise, taskbar, context menu, `MenuBar`, themeable via
+  bus, the React state layer, the WindowManager brain, and the **NT 3.51 chrome**
+  (navy/inactive-white title bars, centred titles, `—` control box, ▼/▲, a
+  title-bar **AI button** listing a window's agent commands; drag / resize /
+  maximise; minimise-to-desktop-foot; context menu; `MenuBar`; themeable via
   `@winbit32/desktop/desktop.css`).
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
-  Paint**), proving the windowing and the GUI↔command-bus loop before any
-  crypto. `npm run dev` and click an icon.
+  Paint**) launched from a **Program Manager** shell (no desktop icons), proving
+  the windowing and the GUI↔command-bus loop before any crypto. `npm run dev`.
 
 Next: agent control of a specific live window, then the first crypto app ports —
 the Cosigner (already proven standalone at `winbit32.com/cosign`) and the

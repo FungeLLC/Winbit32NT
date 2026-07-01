@@ -7,12 +7,13 @@
  * Built by a factory (not an exported array) so callers pass it explicitly.
  */
 
-import type { Manifest } from '@winbit32/desktop';
+import type { Manifest, Program } from '@winbit32/desktop';
 
 import { Calculator } from './apps/Calculator.js';
 import { Clock } from './apps/Clock.js';
 import { Notepad } from './apps/Notepad.js';
 import { Paint } from './apps/Paint.js';
+import { ProgramManager } from './apps/ProgramManager.js';
 import { evaluate } from './apps/calc/evaluate.js';
 
 interface NotepadStats {
@@ -52,8 +53,8 @@ const clockNow = (): { iso: string; time: string; date: string } => {
 	};
 };
 
-/** Build the demo manifest. */
-export const createManifest = (): Manifest => [
+/** The four classic apps — launched from Program Manager, never the desktop. */
+const apps: Program[] = [
 	{
 		progName: 'notepad.exe',
 		title: 'Notepad',
@@ -129,3 +130,29 @@ export const createManifest = (): Manifest => [
 		],
 	},
 ];
+
+/**
+ * Build the demo manifest: Program Manager (the shell) plus the four apps.
+ * Program Manager opens by default, cannot be closed, and carries the app list
+ * as `params.items` so it renders the launcher icons — no desktop icons.
+ */
+export const createManifest = (): Manifest => {
+	const progman: Program = {
+		progName: 'progman.exe',
+		title: 'Program Manager',
+		icon: '🗂️',
+		component: ProgramManager,
+		defaultOpen: true,
+		unCloseable: true,
+		invisibleToHash: true,
+		initialPosition: { x: 'auto', y: 'auto', width: 460, height: 320 },
+		params: {
+			items: apps.map((app) => ({
+				progName: app.progName,
+				title: app.title,
+				icon: String(app.icon ?? '🪟'),
+			})),
+		},
+	};
+	return [progman, ...apps];
+};

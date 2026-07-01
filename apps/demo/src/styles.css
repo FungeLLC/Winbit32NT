@@ -1,6 +1,6 @@
-/* Demo-only styles: page reset, launcher, and the four apps. The retro window
- * chrome comes from @winbit32/desktop/desktop.css; these build on its CSS
- * variables (available inside .wb-desktop). */
+/* Demo-only styles: page reset, Program Manager, and the four apps. The retro
+ * NT 3.51 window chrome comes from @winbit32/desktop/desktop.css; these build
+ * on its CSS variables (available inside .wb-desktop). */
 
 html,
 body,
@@ -10,49 +10,124 @@ body,
 
 body {
 	margin: 0;
-	font-family: Tahoma, 'MS Sans Serif', Geneva, Verdana, sans-serif;
+	font-family: 'Play', 'FixedSys', Consolas, 'Courier New', monospace;
 }
 
-/* Generic raised push-button used inside apps. */
+/* Generic raised push-button used inside apps — NT outset, presses to inset. */
 .wb-push {
 	font: inherit;
-	padding: 3px 10px;
+	padding: 3px 12px;
+	color: #000;
 	background: var(--wb-face, #c0c0c0);
-	border: none;
+	border: 2px outset var(--wb-face, #c0c0c0);
 	cursor: pointer;
-	box-shadow:
-		inset -1px -1px 0 #000,
-		inset 1px 1px 0 #fff,
-		inset -2px -2px 0 #808080,
-		inset 2px 2px 0 #dfdfdf;
 }
 
 .wb-push:active {
-	box-shadow:
-		inset 1px 1px 0 #000,
-		inset -1px -1px 0 #fff,
-		inset 2px 2px 0 #808080;
+	border-style: inset;
 }
 
-/* ── Launcher (desktop background) ──────────────────────────────── */
-.launcher {
-	padding: 10px;
+/* ── Program Manager (the shell / launcher) ─────────────────────── */
+.progman {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: var(--wb-frame, #cdcdcd);
+	position: relative;
+}
+
+.progman__body {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 8px;
+}
+
+/* A sunken program group, titled, holding the launcher icons. */
+.progman__group {
 	height: 100%;
 	box-sizing: border-box;
+	background: #fff;
+	border: 2px inset var(--wb-face, #c0c0c0);
+	display: flex;
+	flex-direction: column;
 }
 
-.launcher__hint {
-	margin: 0 0 10px;
-	color: #fff;
-	text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+.progman__group-title {
+	padding: 2px 6px;
+	font-weight: 700;
+	background: var(--wb-frame, #cdcdcd);
+	border-bottom: 1px solid var(--wb-disabled, #808080);
+}
+
+.progman__icons {
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	gap: 6px;
+	padding: 10px;
+	overflow: auto;
+}
+
+.progman__icon {
+	width: 88px;
+	padding: 8px 4px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	background: transparent;
+	border: 1px dotted transparent;
+	color: #000;
+	cursor: pointer;
+	font: inherit;
+	text-align: center;
+}
+
+.progman__icon:hover {
+	border-color: var(--wb-disabled, #808080);
+}
+
+.progman__icon.is-selected {
+	background: var(--wb-select, #000080);
+	color: var(--wb-select-text, #fff);
+	border-color: var(--wb-select, #000080);
+}
+
+.progman__icon-glyph {
+	font-size: 34px;
+	line-height: 1;
+}
+
+.progman__icon-label {
+	font-size: 12px;
+	word-break: break-word;
+}
+
+.progman__about {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.35);
+}
+
+.progman__about-box {
+	max-width: 320px;
+	padding: 14px;
+	background: var(--wb-frame, #cdcdcd);
+	border: 2px outset var(--wb-face, #c0c0c0);
 	font-size: 12px;
 }
 
-.launcher__icons {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 6px;
+.progman__about-title {
+	font-weight: 700;
+	margin-bottom: 6px;
+}
+
+.progman__about-box p {
+	margin: 0 0 8px;
 }
 
 /* ── Calculator ─────────────────────────────────────────────────── */
@@ -88,21 +163,14 @@ body {
 .calc__key {
 	font: inherit;
 	font-size: 16px;
+	color: #000;
 	background: var(--wb-face, #c0c0c0);
-	border: none;
+	border: 2px outset var(--wb-face, #c0c0c0);
 	cursor: pointer;
-	box-shadow:
-		inset -1px -1px 0 #000,
-		inset 1px 1px 0 #fff,
-		inset -2px -2px 0 #808080,
-		inset 2px 2px 0 #dfdfdf;
 }
 
 .calc__key:active {
-	box-shadow:
-		inset 1px 1px 0 #000,
-		inset -1px -1px 0 #fff,
-		inset 2px 2px 0 #808080;
+	border-style: inset;
 }
 
 .calc__key--fn {
@@ -110,8 +178,9 @@ body {
 }
 
 .calc__key--eq {
-	background: #1084d0;
+	background: var(--wb-title-active, #000080);
 	color: #fff;
+	border-color: var(--wb-title-active, #000080);
 }
 
 /* ── Clock ──────────────────────────────────────────────────────── */
@@ -194,7 +263,7 @@ body {
 }
 
 .paint__swatch.is-active {
-	outline: 2px solid #1084d0;
+	outline: 2px solid var(--wb-title-active, #000080);
 	outline-offset: 1px;
 }
 

@@ -80,12 +80,19 @@ layers (each its own commit, all tested):
    `requestOpenWindow` event. Vault coupling replaced by `onWindowOpen`/
    `onWindowClose` lifecycle callbacks.
 5. **Window chrome** (`shell/WindowManager.tsx`, `shell/MenuBar.tsx`,
-   `shell/geometry.ts`) — self-contained (inline layout + `wb-*` class hooks):
-   draggable / resizable / double-click-maximise frames, taskbar, context menu,
-   a desktop **background layer** (`children`) for launcher icons, and the
-   composable `MenuBar`. Window components get `run` (the bus). An integration
-   test proves a window button and `toToolDescriptors` reach the same handler.
-   A default retro theme ships at `@winbit32/desktop/desktop.css`.
+   `shell/geometry.ts`) — self-contained (inline layout + `wb-*` class hooks),
+   styled as **Windows NT 3.51** (Program Manager era, not 95): a solid navy
+   title bar that goes **white when inactive**, a **centred** title, a left
+   control-menu box (single-click = context menu, double-click = close, as NT
+   did), **▼/▲** minimise/maximise, and the modern mash-up — an **"AI" button**
+   that drops a panel of the window app's agent-callable commands (from
+   `registry.list`). Frames drag / resize / double-click-maximise; minimised
+   windows sit as **icons along the desktop foot** (no 95 taskbar); plus a
+   context menu, a desktop **background layer** (`children`) and the composable
+   `MenuBar`. Window components get `run` (the bus). An integration test proves a
+   window button and `toToolDescriptors` reach the same handler. The default
+   theme ships at `@winbit32/desktop/desktop.css` (load the "Play" web font for
+   the authentic face; a monospace fallback is fine).
 
 78 desktop tests (state/manifest/hooks/brain/integration/geometry/menubar).
 React is a peer dep (`^18.2 || ^19`); jsdom + testing-library +
@@ -110,14 +117,20 @@ WINBIT32 desktop was first proven:
   malformed input).
 - **Paint** — freehand canvas (pointer drawing inside a draggable/resizable
   frame — a real windowing stress-test); `paint_random_colour` on the bus.
+- **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
+  (File / Help) over a sunken program group of **double-click icons**. It opens
+  by default, is `unCloseable` and `invisibleToHash`, and carries the app list
+  as `params.items`. **There are no desktop icons** — every app launches from
+  here, the way NT 3.51 did.
 
-Launcher icons live on the desktop background and open apps via
-`requestOpenWindow`. The whole manifest is registered with one
-`registerManifestCommands` call, so all four apps' commands are simultaneously
-GUI buttons and MCP tools. Verified in a real browser: all apps work, the
-command loop returns correct values (`2*(3+4)` → 14), drag/resize/maximise/
-minimise/tile work (drag moved a window exactly +160/+110px; resize +90/+70px),
-and there are no console errors. Vite build + `tsc --noEmit` are clean.
+The whole manifest is registered with one `registerManifestCommands` call, so
+all four apps' commands are simultaneously GUI buttons and MCP tools. Verified
+in a real browser: Program Manager opens as the only window, its icons launch
+apps, the active window shows a navy title while the rest go white, the command
+loop returns correct values (`6*7` → 42), minimising drops a window to a
+desktop-foot icon, the AI button lists an app's agent commands, drag works
+(clamped at the desktop edge), and there are no console errors. Vite build +
+`tsc --noEmit` are clean.
 
 ## Decisions log
 
@@ -162,6 +175,19 @@ and there are no console errors. Vite build + `tsc --noEmit` are clean.
 - **Apps compose their own `MenuBar`.** The menu is just UI an app renders
   (typed, click-away), not something the window model owns — keeps the core
   decoupled and lets each app declare its menu inline next to its handlers.
+- **Theme is NT 3.51, not 95 — "eternal 1994 with the features of today".** The
+  first cut drifted into a 95/2000 look (gradient title, silver bevels, a
+  taskbar). Corrected to match the original WINBIT32 face (`styles/win3.css`):
+  solid navy / inactive-white title bars, centred titles, the `—` control box,
+  ▼/▲ triangles, the `#cdcdcd` frame, outset/inset buttons, teal desktop, the
+  "Play" font. The one deliberate anachronism — the mash-up the brief invited —
+  is the title-bar **AI button** surfacing each window's MCP commands.
+- **Program Manager is the launcher; the desktop holds nothing.** Per the brief
+  ("I don't want to have to load things from the desktop"), apps open from a
+  Program Manager window (double-click icons in a program group), not from
+  desktop icons. It is `defaultOpen` + `unCloseable` — it is the shell. The full
+  nested-MDI Program Manager (program *groups*) is a later port; the demo ships
+  a faithful single-group version.
 - **Stateful apps demonstrate the loop via pure commands first.** The demo's
   command handlers are pure (calc/stats/clock/colour) so the GUI↔MCP parity is
   honest and testable. Agent-driving a *specific live window's* state (set the
@@ -171,9 +197,12 @@ and there are no console errors. Vite build + `tsc --noEmit` are clean.
 ## Toolchain notes
 
 - Tabs, not spaces (`.editorconfig`).
-- Node: engines `>=18`. Dev box now on **Node 22.23.1**. Vitest pinned at **3**
-  for now (works fine; no reason to churn); Vitest 4 is unblocked by Node 22
-  whenever we want it.
+- Node: the published `@winbit32/command-bus` runs anywhere (engines `>=18`),
+  but the **dev toolchain needs Node ≥ 22.12** — Vite 8 loads its config through
+  `rolldown`, which calls `util.styleText(['underline','gray'], …)`, an array
+  form Node 21 rejects (`ERR_INVALID_ARG_VALUE`). Pinned via **`.nvmrc` (22)**;
+  run `nvm use` before `npm test` / `npm run dev`. Vitest pinned at **3** for now
+  (works fine; no reason to churn).
 - `npm audit` shows the esbuild dev-server advisory via Vitest's Vite — it is
   **dev-tooling only**; the published `@winbit32/command-bus` has no deps.
 - Workspaces are `packages/*` **and** `apps/*`. The demo runs on **Vite 8** +
@@ -194,3 +223,6 @@ and there are no console errors. Vite build + `tsc --noEmit` are clean.
    `winbit32MCP`.
 4. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
    published consumers get `@winbit32/desktop/desktop.css` without `src`.
+5. **Program Manager (full)** — the nested-MDI original: multiple program
+   *groups* (Main / Accessories / …), minimise-to-group-icon, drag between
+   groups. The demo's single-group launcher is the faithful stand-in until then.
