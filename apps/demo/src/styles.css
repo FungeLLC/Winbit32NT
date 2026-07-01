@@ -29,6 +29,15 @@ body {
 }
 
 /* ── Program Manager (the shell / launcher) ─────────────────────── */
+/* The MDI workspace: hosts the nested WindowManager of program groups. Must be
+   positioned so the nested `.winbit-desktop` (absolute) fills it, below the
+   menu bar. */
+.progman-workspace {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
 .program-manager {
 	padding: 12px;
 	gap: 4px 10px;

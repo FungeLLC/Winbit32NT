@@ -65,6 +65,8 @@ export interface WindowManagerProps extends WindowLifecycle {
 	name?: string;
 	generateId?: () => string;
 	onHashChange?: (progName: string) => void;
+	/** Wire the title-bar `?` help button. When omitted, the button is hidden. */
+	onHelp?: (progName: string) => void;
 	listenForOpenEvents?: boolean;
 	openDefaultPrograms?: boolean;
 	/** Extra class on the desktop root. */
@@ -131,6 +133,7 @@ interface WindowFrameProps {
 	onMinimize: () => void;
 	onToggleMaximize: () => void;
 	onClose: () => void;
+	onHelp?: () => void;
 	onContextMenu: (position: { x: number; y: number }) => void;
 	children: ReactNode;
 }
@@ -150,6 +153,7 @@ const WindowFrame = ({
 	onMinimize,
 	onToggleMaximize,
 	onClose,
+	onHelp,
 	onContextMenu,
 	children,
 }: WindowFrameProps) => {
@@ -284,6 +288,17 @@ const WindowFrame = ({
 				>
 					AI
 				</button>
+				{onHelp ? (
+					<button
+						type="button"
+						className="button help"
+						aria-label="Help (F1)"
+						title="Help (F1)"
+						onClick={stop(onHelp)}
+					>
+						?
+					</button>
+				) : null}
 				<button type="button" className="button min" aria-label="Minimise" onClick={stop(onMinimize)}>
 					▼
 				</button>
@@ -419,7 +434,7 @@ const ContextMenu = ({ position, labels, onAction }: ContextMenuProps) => {
 
 /** The desktop. Must be rendered within a `DesktopStateProvider`. */
 export const WindowManager = (props: WindowManagerProps): ReactNode => {
-	const { registry, className, labels, children, ...options } = props;
+	const { registry, className, labels, children, onHelp, ...options } = props;
 	const wm = useWindowManager(options);
 
 	const run = useCallback<WindowComponentProps['run']>(
@@ -475,6 +490,7 @@ export const WindowManager = (props: WindowManagerProps): ReactNode => {
 								window.maximized ? wm.restore(window.windowId) : wm.maximize(window.windowId)
 							}
 							onClose={() => wm.close(window.windowId)}
+							onHelp={onHelp ? () => onHelp(window.progName) : undefined}
 							onContextMenu={(position) => wm.openContextMenu(position, window.windowId)}
 						>
 							{Component ? (

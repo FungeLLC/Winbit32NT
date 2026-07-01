@@ -25,12 +25,14 @@ A tidied port of the original WINBIT32 `win/` system, in three layers:
    the `.taskbar`, the `.context-menu`, the `.menubar` — so `desktop.css` (a
    straight port of the original `win3.css`) skins it exactly like before:
    solid-navy title bars that go **white when inactive**, centred titles, a left
-   `—` control-menu box (single-click = context menu, double-click = close),
-   **▼/▲** minimise/maximise, and the one modern mash-up — an **"AI" button**
-   that lists the window app's agent commands. Frames **drag by the title text**
+   `—` control-menu box (single-click = context menu, double-click = close), and,
+   on the right in the original's order, an **AI** button (lists the window app's
+   agent commands — the one modern mash-up), a **?** help button (the manager's
+   `onHelp`) and **▼/▲** minimise/maximise. Frames **drag by the title text**
    and **resize from all four corners** (plain pointer events, no
-   `react-draggable`/`findDOMNode`); minimised windows drop to **icons along the
-   desktop foot** (the classic look); plus the context menu, a background layer
+   `react-draggable`/`findDOMNode`; the grips are invisible — no black corner
+   lines); minimised windows drop to **icons along the desktop foot** (the
+   classic look); plus the context menu, a background layer
    and the composable `MenuBar`. The theme ships at
    `@winbit32/desktop/desktop.css`; the class names are carried inline so the
    chrome renders without it, and `data-testid` hooks back the test suite.
@@ -177,15 +179,22 @@ via `toToolDescriptors(bus)` — one handler, two callers. That's the point.
 - **Title bar (ported from `win3.css`):** the left `—` control box opens the
   window's context menu on single-click and **closes** the window on
   double-click; the centred title double-clicks to maximise; the right side
-  carries the **AI** button
-  (drops a panel of that window's agent commands from `registry.list`), then
-  **▼** minimise and **▲/⬍** maximise/restore. The active window's bar is navy;
-  the rest go white — classic focus signalling.
+  carries, in the original's order, the **AI** button
+  (drops a panel of that window's agent commands from `registry.list`), a **?**
+  help button (calls `WindowManager`'s optional `onHelp(progName)`; hidden when
+  not wired), then **▼** minimise and **▲/⬍** maximise/restore. The active
+  window's bar is navy; the rest go white — classic focus signalling.
 - **Drag** a window by its **title text** (`.title-text`, as the original did);
-  **resize** from **any of the four corner handles**; **double-click** the title
-  to maximise/restore. Geometry maths lives in `geometry.ts` (`clamp`,
-  `clampPosition`, `resizeBox`, `resizeByCorner`) and is unit-tested — pointer
-  wiring stays thin. Windows clamp to the desktop bounds.
+  **resize** from **any of the four corner handles** (invisible grips — no black
+  corner lines); **double-click** the title to maximise/restore. Geometry maths
+  lives in `geometry.ts` (`clamp`, `clampPosition`, `resizeBox`, `resizeByCorner`)
+  and is unit-tested — pointer wiring stays thin. Windows clamp to the desktop
+  bounds.
+- **Nested `WindowManager`s** compose: render one inside a window's component
+  (give it its own `name`) and it becomes an MDI workspace — how the demo's
+  Program Manager hosts program-group sub-windows. Nested desktops are
+  transparent so the host window shows through; put the nested manager in a
+  `position: relative` box.
 - **Minimised windows** drop to icons along the desktop foot (the `.taskbar`).
 - **`MenuBar`** is a typed, self-contained drop-down strip an app composes at
   the top of its content (closes on click-away):

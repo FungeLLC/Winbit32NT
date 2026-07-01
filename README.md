@@ -78,13 +78,16 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   bus, the React state layer, the WindowManager brain, and the **NT 3.51 chrome**
   — a faithful port of the original WINBIT32 window system (same DOM/class names,
   `desktop.css` ported straight from `win3.css`): navy/inactive-white title bars,
-  centred titles, `—` control box, ▼/▲, a title-bar **AI button** listing a
-  window's agent commands; drag by the title text; resize from any corner;
-  double-click-maximise; minimise-to-desktop-foot (`.taskbar`); context menu;
-  `MenuBar`; themeable via `@winbit32/desktop/desktop.css`.
+  centred titles, `—` control box, title-bar `AI ? ▼ ▲` (agent / help / min /
+  max, the original's order); drag by the title text; resize from any corner
+  (invisible grips — no black lines); double-click-maximise;
+  minimise-to-desktop-foot (`.taskbar`); context menu; `MenuBar`; nesting (an
+  MDI workspace inside a window); themeable via `@winbit32/desktop/desktop.css`.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
-  Paint**) launched from a **Program Manager** shell (no desktop icons), proving
-  the windowing and the GUI↔command-bus loop before any crypto. `npm run dev`.
+  Paint**) launched from a **Program Manager** shell (no desktop icons) whose
+  apps live in a nested **Accessories** program group (a sub-window), proving the
+  windowing (incl. sub-windows) and the GUI↔command-bus loop before any crypto.
+  `npm run dev`.
 
 Next: agent control of a specific live window, then the first crypto app ports —
 the Cosigner (already proven standalone at `winbit32.com/cosign`) and the

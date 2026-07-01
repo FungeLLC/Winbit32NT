@@ -87,12 +87,16 @@ layers (each its own commit, all tested):
    original `win3.css` — skins it exactly like before (`data-testid` hooks remain
    for the tests). Windows NT 3.51 / Program Manager era: a solid navy title bar
    that goes **white when inactive**, a **centred** title, a left `—`
-   control-menu box (single-click = context menu, double-click = close), **▼/▲**
-   minimise/maximise, and the one modern mash-up — an **"AI" button** that drops
-   a panel of the window app's agent-callable commands (from `registry.list`).
-   Frames **drag by the title text** and **resize from all four corners**;
-   double-click the title to maximise; minimised windows sit as **icons along the
-   desktop foot** (the `.taskbar`); plus a context menu, a desktop **background
+   control-menu box (single-click = context menu, double-click = close), and — on
+   the right, in the original's order — an **AI** agent button, a **?** help
+   button (wired to the manager's `onHelp`) and **▼/▲** minimise/maximise. The AI
+   button (the one modern mash-up) drops a panel of the window app's
+   agent-callable commands (from `registry.list`).
+   Frames **drag by the title text** and **resize from all four corners** — the
+   grips are invisible (no black corner lines; a deliberate departure from the
+   original's bordered handles); double-click the title to maximise; minimised
+   windows sit as **icons along the desktop foot** (the `.taskbar`); plus a
+   context menu, a desktop **background
    layer** (`children`) and the composable `MenuBar`. Window components get `run`
    (the bus). An integration test proves a
    window button and `toToolDescriptors` reach the same handler. The default
@@ -123,21 +127,29 @@ WINBIT32 desktop was first proven:
 - **Paint** — freehand canvas (pointer drawing inside a draggable/resizable
   frame — a real windowing stress-test); `paint_random_colour` on the bus.
 - **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
-  (File / Help) over a `.program-manager` program group of `.program-icon` tiles
-  that **open on click** (a straight port of the original `ProgGroup`). It opens
+  (File / Help) over a **nested `WindowManager`** (the MDI workspace). Programs
+  live in group *sub-windows* — the demo ships one **Accessories** group holding
+  the classic apps — each a real draggable / resizable / minimisable window
+  (`ProgramGroup`, a port of the original `ProgGroup`). Its `.program-icon` tiles
+  **open on click**, calling the *parent* desktop's `open` (handed down as a
+  param) so apps launch on the main desktop, not inside the group. Minimising a
+  group drops it to a **group icon** in the workspace, exactly like the original.
+  This is the proof that sub-windows work. Program Manager opens
   by default, is `unCloseable` and `invisibleToHash`, and carries the app list
   as `params.items`. **There are no desktop icons** — every app launches from
   here, the way the original did.
 
 The whole manifest is registered with one `registerManifestCommands` call, so
 all four apps' commands are simultaneously GUI buttons and MCP tools. Verified
-in a real browser: Program Manager opens as the only window, its icons launch
-apps, the active window shows a navy title while the rest go white, the File
-dropdown and context menu render as the original, dragging by the title text and
-resizing from every corner move by the exact pixel deltas (measured `+40/+30`
-drag; `+50/+40` SE and `+20/+20`-move NW resize), minimising drops a window to a
-desktop-foot icon, the AI button lists an app's agent commands, and there are no
-console errors. Vite build + `tsc --noEmit` are clean.
+in a real browser: Program Manager opens as the shell, hosting a nested
+Accessories **group sub-window** whose icons launch apps on the *main* desktop
+(verified: clicking Notepad opens it on the top-level desktop, not inside the
+group); the group drags, resizes and **minimises to a group icon** in the
+workspace. Title bars carry `— … AI ? ▼ ▲` in the original's order, the active
+window shows a navy title while the rest go white, the File dropdown and context
+menu render as the original, the resize grips leave **no black corner lines**,
+the AI button lists an app's agent commands, and there are no console errors.
+127 tests pass; Vite build + `tsc --noEmit` are clean.
 
 ## Decisions log
 
@@ -198,15 +210,18 @@ console errors. Vite build + `tsc --noEmit` are clean.
   surfacing each window's MCP commands.
 - **Program Manager is the launcher; the desktop holds nothing.** Per the brief
   ("I don't want to have to load things from the desktop"), apps open from a
-  Program Manager window (click icons in a program group), not from
-  desktop icons. It is `defaultOpen` + `unCloseable` — it is the shell. The full
-  nested-MDI Program Manager (program *groups*) is a later port; the demo ships
-  a faithful single-group version.
-- **Stateful apps demonstrate the loop via pure commands first.** The demo's
-  command handlers are pure (calc/stats/clock/colour) so the GUI↔MCP parity is
-  honest and testable. Agent-driving a *specific live window's* state (set the
-  active Notepad's text) is the next pattern (a per-app store passed to both the
-  handlers and the component), deliberately deferred past "basics work".
+  Program Manager window (click icons in a program *group*), not from desktop
+  icons. It is `defaultOpen` + `unCloseable` — it is the shell. It hosts a
+  **nested `WindowManager`** (proving the windowing recurses): program groups are
+  sub-windows and group icons call the *parent* `open` so apps land on the main
+  desktop. The demo ships one Accessories group; multiple groups + drag-between
+  are a later polish.
+- **Headless-first: agents drive commands, not windows.** Per the brief ("agents
+  should be able to do everything headless"), the command bus is the whole agent
+  surface — there is deliberately **no** "agent controls a specific live window"
+  pattern. App state that an agent must reach is modelled as command
+  input/output, not by reaching into a rendered component. The demo's handlers
+  stay pure (calc/stats/clock/colour) so GUI↔MCP parity is honest and testable.
 
 ## Toolchain notes
 
@@ -237,6 +252,6 @@ console errors. Vite build + `tsc --noEmit` are clean.
    `winbit32MCP`.
 4. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
    published consumers get `@winbit32/desktop/desktop.css` without `src`.
-5. **Program Manager (full)** — the nested-MDI original: multiple program
-   *groups* (Main / Accessories / …), minimise-to-group-icon, drag between
-   groups. The demo's single-group launcher is the faithful stand-in until then.
+5. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon
+   and parent-open launching are **done** (demo ships an Accessories group).
+   Remaining: multiple groups (Main / Accessories / …) and drag-between-groups.

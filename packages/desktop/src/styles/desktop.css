@@ -160,6 +160,13 @@
 	text-shadow: none;
 }
 
+.window .title .button.help {
+	font-size: 11px;
+	font-weight: bold;
+	color: #000;
+	text-shadow: none;
+}
+
 .window-content {
 	height: calc(100% - 26px);
 	width: 100%;
@@ -171,6 +178,16 @@
 	display: flex;
 	flex-direction: column;
 	box-sizing: border-box;
+	/* Positioned so a nested WindowManager (`.winbit-desktop`, absolute) fills
+	   the content area — this is what makes Program Manager's MDI groups work. */
+	position: relative;
+}
+
+/* A nested desktop (Program Manager's MDI workspace) is transparent so the
+   host window's interior shows through behind its group sub-windows. */
+.winbit-desktop .winbit-desktop {
+	background: transparent;
+	background-color: transparent;
 }
 
 .window-content .program-icon {

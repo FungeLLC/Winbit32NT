@@ -1,27 +1,25 @@
 /**
  * @fileoverview Program Manager — the demo's shell and launcher. There are no
  * desktop icons: every app opens from here, the way the original WINBIT32 did.
- * A classic menu bar (File / Help) sits above a program group; each icon calls
- * `open(progName)` — the same entry point an agent-driven launch will use once
- * live-window control lands. The window is `unCloseable`: it is the shell.
  *
- * Structure and behaviour are a straight port of the original `ProgGroup`: a
- * `.program-manager` flex-wrap of `.program-icon` tiles that open on click. The
- * launchable programs arrive as `params.items` (declared on the manifest node)
- * so this component stays decoupled from the manifest itself.
+ * A classic menu bar (File / Help) sits above a *nested* WindowManager — the
+ * MDI workspace. Programs live in group sub-windows (here one "Accessories"
+ * group holding the classic apps); each group is a real draggable / resizable /
+ * minimisable window, which is the proof that sub-windows work. Group icons call
+ * the parent desktop's `open` (handed down as a param) so apps launch on the
+ * main desktop. The Program Manager window itself is `unCloseable`: it is the
+ * shell.
+ *
+ * The launchable programs arrive as `params.items` (declared on the manifest
+ * node) so this component stays decoupled from the manifest itself.
  */
 
 import { useMemo, useState } from 'react';
-import { MenuBar, type MenuDef, type WindowComponentProps } from '@winbit32/desktop';
+import { MenuBar, WindowManager, type MenuDef, type Program, type WindowComponentProps } from '@winbit32/desktop';
+
+import { ProgramGroup, type LauncherItem } from './ProgramGroup.js';
 
 const REPO_URL = 'https://github.com/FungeLLC/Winbit32NT';
-
-/** One launchable program shown as an icon in the group. */
-export interface LauncherItem {
-	progName: string;
-	title: string;
-	icon: string;
-}
 
 /** Read the `items` array off the node params, defensively. */
 const readItems = (params: unknown): LauncherItem[] => {
@@ -29,9 +27,30 @@ const readItems = (params: unknown): LauncherItem[] => {
 	return Array.isArray(items) ? (items as LauncherItem[]) : [];
 };
 
+const openHelp = () => window.open(`${REPO_URL}#readme`, '_blank', 'noopener');
+
 export const ProgramManager = ({ params, open }: WindowComponentProps) => {
 	const items = useMemo(() => readItems(params), [params]);
 	const [showAbout, setShowAbout] = useState(false);
+
+	// Program groups live in a nested WindowManager (the MDI). One "Accessories"
+	// group holds the classic apps. Icons call the *parent* desktop's `open`
+	// (baked into params) so apps open on the main desktop, not inside the group.
+	const groups: Program[] = useMemo(
+		() => [
+			{
+				progName: 'accessories.grp',
+				title: 'Accessories',
+				icon: '🗄️',
+				component: ProgramGroup,
+				defaultOpen: true,
+				unCloseable: true,
+				initialPosition: { x: 8, y: 8, width: 372, height: 236 },
+				params: { items, label: 'Accessories', open },
+			},
+		],
+		[items, open],
+	);
 
 	const menu: MenuDef[] = [
 		{
@@ -62,21 +81,8 @@ export const ProgramManager = ({ params, open }: WindowComponentProps) => {
 	return (
 		<>
 			<MenuBar menu={menu} />
-			<div className="program-manager" role="group" aria-label="Winbit32NT">
-				{items.map((item) => (
-					<div
-						key={item.progName}
-						className={`program-icon icon_${item.progName.split('.')[0]}`}
-						style={{ width: 95, padding: 10, textAlign: 'center' }}
-						title={item.title}
-						onClick={() => open(item.progName)}
-					>
-						<div style={{ fontSize: '2em' }} aria-hidden>
-							{item.icon}
-						</div>
-						<div style={{ marginTop: 5 }}>{item.title}</div>
-					</div>
-				))}
+			<div className="progman-workspace">
+				<WindowManager programs={groups} name="progman" listenForOpenEvents={false} onHelp={openHelp} />
 			</div>
 			{showAbout ? (
 				<div className="about-overlay" role="dialog" aria-label="About Program Manager">

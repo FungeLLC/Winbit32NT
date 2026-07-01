@@ -28,6 +28,7 @@ export const App = () => {
 				onHashChange={(progName) => {
 					window.location.hash = progName;
 				}}
+				onHelp={() => window.open('https://github.com/FungeLLC/Winbit32NT#readme', '_blank', 'noopener')}
 			/>
 		</DesktopStateProvider>
 	);
