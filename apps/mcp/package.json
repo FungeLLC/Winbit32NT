@@ -1,0 +1,35 @@
+{
+	"name": "@winbit32/nt-mcp",
+	"version": "0.0.1",
+	"private": true,
+	"description": "Winbit32NT headless MCP entry — a stdio MCP server that mounts the NT command bus (starting with @winbit32/sectools-core) as agent tools. The same handlers the desktop UI runs, served to agents with zero React.",
+	"license": "MIT",
+	"author": "Winbit32",
+	"homepage": "https://winbit32.com",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/FungeLLC/Winbit32NT.git",
+		"directory": "apps/mcp"
+	},
+	"type": "module",
+	"bin": {
+		"winbit32-nt-mcp": "dist/main.js"
+	},
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"start": "node dist/main.js",
+		"clean": "rm -rf dist"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.29.0",
+		"@winbit32/command-bus": "^0.0.1",
+		"@winbit32/sectools-core": "^0.0.1"
+	},
+	"devDependencies": {
+		"@types/node": "^22.20.0",
+		"typescript": "^6.0.3"
+	}
+}

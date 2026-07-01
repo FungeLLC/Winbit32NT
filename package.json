@@ -21,6 +21,7 @@
 	"scripts": {
 		"build": "npm run build --workspaces --if-present",
 		"dev": "npm run dev --workspace @winbit32/demo",
+		"mcp": "npm run start --workspace @winbit32/nt-mcp",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"typecheck": "tsc -b",

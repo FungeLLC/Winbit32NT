@@ -45,6 +45,7 @@ packages/
   desktop/       @winbit32/desktop — the window system + retro chrome
 apps/
   demo/          @winbit32/demo — runnable desktop with the classic + SecTools apps
+  mcp/           @winbit32/nt-mcp — headless stdio MCP server over the same bus
 ```
 
 More packages land per the roadmap: the apps are copied over one at a time.
@@ -65,6 +66,7 @@ npm test            # vitest run — all packages + apps
 npm run typecheck   # tsc -b (project references)
 npm run build       # emit dist/ for every package
 npm run dev         # run the desktop demo (Vite) at http://localhost:5173
+npm run mcp         # run the headless NT-MCP stdio server (build first)
 ```
 
 ## Status
@@ -101,6 +103,13 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   Generate/Validate and Shamir Split/Combine buttons run the very commands its
   title-bar **AI** button lists — proving the GUI↔command-bus↔MCP loop with
   real crypto. `npm run dev`.
+- `apps/mcp` — the **headless NT-MCP entry**: a stdio MCP server that mounts
+  the same bus for agents (`tools/list` served from the bus's own JSON-Schema
+  generator, `tools/call` through the self-validating descriptor handlers).
+  Default tool names match the deployed server (`winbit32_phrase_*`,
+  `winbit32_shamir_*`) and were verified **head-to-head against
+  `mcp.winbit32.com`**: shares split locally reconstruct on the live server.
+  `npm run mcp`.
 
 Next: agent control of a specific live window, then more crypto app ports —
 the Cosigner (already proven standalone at `winbit32.com/cosign`) and the

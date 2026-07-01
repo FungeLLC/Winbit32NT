@@ -24,6 +24,9 @@ This is ours.
 - **`@winbit32/sectools-core`** (landed): the first crypto-adjacent module —
   local, keyless BIP-39 phrase hygiene + Shamir secret sharing as pure functions
   and five command descriptors mirroring the live `winbit32_*` MCP tools.
+- **`apps/mcp` — `@winbit32/nt-mcp`** (landed): the headless agent transport —
+  a stdio MCP server mounting the same bus (`winbit32_*` names by default),
+  verified head-to-head against the deployed `mcp.winbit32.com`.
 - **Apps**: copied out of the WINBIT32 monolith one at a time, improved only
   where cheap. Each ships a command module registered on the bus.
 - **No doritokit in the core**: exchange/wallet sit behind
@@ -240,6 +243,16 @@ errors. 162 tests pass; Vite build + `tsc --noEmit` are clean.
   pattern. App state that an agent must reach is modelled as command
   input/output, not by reaching into a rendered component. The demo's handlers
   stay pure (calc/stats/clock/colour) so GUI↔MCP parity is honest and testable.
+- **NT-MCP uses the SDK's low-level `Server`, not `McpServer`.** The high-level
+  API wants tool schemas re-declared as zod shapes; the bus already owns both
+  the wire schema (`paramsToJsonSchema`) and the validation
+  (`assertCommandInput`, baked into every `toToolDescriptors` handler). Serving
+  those directly through `ListTools`/`CallTool` handlers means the bus is the
+  single source of truth — no second schema to drift. Tool failures return
+  `isError` content (`unknown_tool`/`tool_failed`), never a dead server. The
+  entry stays thin: `buildNtRegistry()` is the one place headless packages
+  register; the `winbit32_` default prefix keeps names identical to the
+  deployed server so head-to-head comparison is literal.
 
 ## Toolchain notes
 
@@ -265,8 +278,15 @@ errors. 162 tests pass; Vite build + `tsc --noEmit` are clean.
    mirror the live `winbit32_*` tools; the UI↔MCP loop is verified in-browser
    (Generate/Validate + Shamir Split→Combine round-trip; AI button lists all
    five). Byte-compatible with `winbit32MCP` (same `shamirs-secret-sharing`).
-   Remaining stretch: a thin NT-MCP entry that `toToolDescriptors` → mounts them,
-   run head-to-head against the deployed server.
+   The NT-MCP entry stretch is **done** too: `apps/mcp` (`@winbit32/nt-mcp`)
+   is a stdio MCP server — `buildNtRegistry()` registers the headless command
+   surface, `tools/list` serves the bus's `paramsToJsonSchema` output directly
+   (no zod re-declaration), `tools/call` runs the self-validating
+   `toToolDescriptors` handlers, failures return `isError` content. Default
+   `winbit32_` prefix = the deployed names; **head-to-head verified** against
+   `mcp.winbit32.com` (local `shamir_split` shares reconstructed by the live
+   `winbit32_shamir_combine`). 10 protocol tests drive the real server with
+   the real MCP `Client` over `InMemoryTransport`.
 2. **Live-window agent control** — the per-app store pattern so a command can
    drive a *specific open window* (e.g. set the active Notepad's text), the
    honest next step past the demo's pure commands.
