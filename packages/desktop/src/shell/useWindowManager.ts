@@ -65,6 +65,11 @@ export interface UseWindowManagerOptions extends WindowLifecycle {
 	listenForOpenEvents?: boolean;
 	/** Open programs flagged `defaultOpen` on mount. Defaults to `true`. */
 	openDefaultPrograms?: boolean;
+	/**
+	 * Deep-link: open the program named by `location.hash` on mount and on
+	 * `hashchange`. Defaults to `name === 'desktop'` (the desktop owns the URL).
+	 */
+	openFromHash?: boolean;
 }
 
 /** Options for {@link WindowManagerApi.open}. */
@@ -105,6 +110,7 @@ export const useWindowManager = (options: UseWindowManagerOptions): WindowManage
 		onHashChange,
 		listenForOpenEvents = name === DESKTOP,
 		openDefaultPrograms = true,
+		openFromHash = name === DESKTOP,
 	} = options;
 
 	const [state, dispatch] = useReducer(windowReducer, initialWindowManagerState);
@@ -229,6 +235,30 @@ export const useWindowManager = (options: UseWindowManagerOptions): WindowManage
 		window.addEventListener(OPEN_WINDOW_EVENT, handler);
 		return () => window.removeEventListener(OPEN_WINDOW_EVENT, handler);
 	}, [listenForOpenEvents, open]);
+
+	// Deep-linking: the desktop opens the program named by the URL hash on load
+	// and whenever it changes. The slug carries no `.exe` (see programHashSlug);
+	// findProgram matches either form and invisibleToHash programs are ignored.
+	// The initial open is ref-guarded (like default programs above): StrictMode
+	// re-runs mount effects before the first open has flushed into state, so
+	// `reuse` alone cannot deduplicate it.
+	const hashOpenedRef = useRef(false);
+	useEffect(() => {
+		if (!openFromHash || typeof window === 'undefined') return undefined;
+		const openFromCurrentHash = (): void => {
+			const slug = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+			if (!slug) return;
+			const program = findProgram(programsRef.current, slug);
+			if (!program || program.invisibleToHash) return;
+			open(program, { reuse: true });
+		};
+		if (!hashOpenedRef.current) {
+			hashOpenedRef.current = true;
+			openFromCurrentHash();
+		}
+		window.addEventListener('hashchange', openFromCurrentHash);
+		return () => window.removeEventListener('hashchange', openFromCurrentHash);
+	}, [openFromHash, open]);
 
 	return {
 		state,

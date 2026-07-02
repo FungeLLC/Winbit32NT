@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import {
@@ -150,5 +150,66 @@ describe('WindowManager — window controls', () => {
 		const menu = screen.getByTestId('wb-contextmenu');
 		fireEvent.click(within(menu).getByText('Close'));
 		expect(win('demo.exe')).toBeNull();
+	});
+});
+
+describe('WindowManager — control menu (keyboard-reachable AI + help)', () => {
+	it('focuses the first item on open and opens the agent panel from the menu', () => {
+		const bus = createCommandRegistry();
+		registerManifestCommands(bus, manifest);
+		mount(bus);
+
+		// The control box (system menu button) opens the same menu as right-click.
+		fireEvent.click(within(win('demo.exe')!).getByLabelText('System menu'));
+		const menu = screen.getByTestId('wb-contextmenu');
+		expect(document.activeElement?.textContent).toBe('Restore');
+
+		fireEvent.click(within(menu).getByText('Agent Access (MCP)…'));
+		expect(screen.queryByTestId('wb-contextmenu')).toBeNull();
+		const panel = screen.getByTestId('wb-aipanel');
+		expect(panel.textContent).toContain('demo_echo');
+	});
+
+	it('shows Help only when onHelp is wired, and calls it with the progName', () => {
+		const bus = createCommandRegistry();
+		registerManifestCommands(bus, manifest);
+		const onHelp = vi.fn();
+		render(
+			<DesktopStateProvider>
+				<WindowManager programs={manifest} registry={bus} generateId={newId} onHelp={onHelp} />
+			</DesktopStateProvider>,
+		);
+
+		fireEvent.contextMenu(win('demo.exe')!);
+		fireEvent.click(within(screen.getByTestId('wb-contextmenu')).getByText('Help'));
+		expect(onHelp).toHaveBeenCalledWith('demo.exe');
+	});
+
+	it('omits Help from the menu when no onHelp handler exists', () => {
+		const bus = createCommandRegistry();
+		registerManifestCommands(bus, manifest);
+		mount(bus);
+
+		fireEvent.contextMenu(win('demo.exe')!);
+		expect(within(screen.getByTestId('wb-contextmenu')).queryByText('Help')).toBeNull();
+	});
+
+	it('navigates the menu with arrow keys and closes on Escape', () => {
+		const bus = createCommandRegistry();
+		registerManifestCommands(bus, manifest);
+		mount(bus);
+
+		fireEvent.click(within(win('demo.exe')!).getByLabelText('System menu'));
+		const menu = screen.getByTestId('wb-contextmenu');
+
+		fireEvent.keyDown(menu, { key: 'ArrowDown' });
+		expect(document.activeElement?.textContent).toBe('Minimise');
+		fireEvent.keyDown(menu, { key: 'ArrowUp' });
+		expect(document.activeElement?.textContent).toBe('Restore');
+		fireEvent.keyDown(menu, { key: 'End' });
+		expect(document.activeElement?.textContent).toBe('Agent Access (MCP)…');
+
+		fireEvent.keyDown(menu, { key: 'Escape' });
+		expect(screen.queryByTestId('wb-contextmenu')).toBeNull();
 	});
 });

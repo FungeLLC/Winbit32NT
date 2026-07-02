@@ -94,16 +94,31 @@ layers (each its own commit, all tested):
    `scrollbar.css` — skins it exactly like before (`data-testid` hooks remain
    for the tests). Windows NT 3.51 / Program Manager era: a solid navy title bar
    that goes **white when inactive**, a **centred** title, a left `—`
-   control-menu box (single-click = context menu, double-click = close), and — on
+   control-menu box (single-click = system menu, double-click = close), and — on
    the right, in the original's order — an **AI** agent button, a **?** help
    button (wired to the manager's `onHelp`) and **▼/▲** minimise/maximise. The AI
    button (the one modern mash-up) drops a panel of the window app's
-   agent-callable commands (from `registry.list`).
+   agent-callable commands (from `registry.list`), footed with **agent set-up
+   info** (`agentSetup` prop: a docs link + a copyable `mcp.json` example). The
+   control box / right-click menu is **keyboard-navigable** (first item focused
+   on open, arrows rove, Enter activates, Escape closes) and carries the window
+   actions **plus `Agent Access (MCP)…` and `Help`** — the same actions as the
+   AI / `?` buttons, so everything in the title bar is reachable without a
+   mouse (the AI-panel open state is lifted to the WindowManager for this).
    Frames **drag by the title text** and **resize from all four corners**, the
    grips showing the original's **little black corner marks** (the 29×29 outlined
-   `.handle`s); the title-bar buttons are 26px (content-box) so they fill the bar
+   `.handle`s, stacked *under* `.window` — z-index 1, the original gave it a
+   huge one — so only the outer 1px edges peek into the border as the grip
+   lines; pointer capture is try/catch-guarded because fast double-clicks can
+   dispatch pointerdown after the pointer is gone, which threw NotFoundError);
+   the title-bar buttons are 26px (content-box) so they fill the bar
    as the original's do; `auto` placement cascades 5px per window as the original
-   did. Double-click the title to maximise; minimised windows
+   did. **Deep-linking**: the desktop manager (`openFromHash`, default on for
+   `name === 'desktop'`) opens the program named by `location.hash` on mount
+   (StrictMode-guarded by ref, like default programs) and on `hashchange`;
+   hash slugs carry **no `.exe`** (`programHashSlug`: `#phunter` ↔
+   `phunter.exe`; `findProgram` matches either form; `invisibleToHash` is
+   honoured both ways). Double-click the title to maximise; minimised windows
    sit as **icons along the desktop foot** (the `.taskbar`, tucked *behind* open
    windows); plus a context menu, a desktop **background
    layer** (`children`), the composable `MenuBar`, the classic **`DialogBox`**
@@ -116,7 +131,8 @@ layers (each its own commit, all tested):
    theme ships at `@winbit32/desktop/desktop.css` (load the "Play" web font for
    the authentic face; a monospace fallback is fine).
 
-82 desktop tests (state/manifest/hooks/brain/integration/geometry/menubar/dialog).
+98 desktop tests (state/manifest/hooks/brain/integration/geometry/menubar/
+dialog/deep-link/control-menu).
 React is a peer dep (`^18.2 || ^19`); jsdom + testing-library +
 @vitejs/plugin-react for the React suites; vitest aliases `@winbit32/*` to
 source.
@@ -181,7 +197,11 @@ Title bars carry `— … AI ? ▼ ▲` in the original's order, the active wind
 shows a navy title while the rest go white, dialogs render the original
 `.dialog-border` chrome, app interiors match the original apps (white
 Calculator grid, Courier Clock, plain Notepad), and there are no console
-errors. 162 tests pass; Vite build + `tsc --noEmit` are clean.
+errors. Deep-linking verified live: `/#phunter` opens the Phrase Hunter on
+load (one instance, StrictMode notwithstanding); the control menu lists
+`Restore … Close · Agent Access (MCP)… · Help` with focus on the first item;
+the AI panel foots with the MCP setup link + copyable `mcp.json` example.
+195 tests pass; Vite build + `tsc --noEmit` are clean.
 
 ## Decisions log
 
@@ -264,6 +284,27 @@ errors. 162 tests pass; Vite build + `tsc --noEmit` are clean.
   entry stays thin: `buildNtRegistry()` is the one place headless packages
   register; the `winbit32_` default prefix keeps names identical to the
   deployed server so head-to-head comparison is literal.
+- **Every title-bar action has a keyboard path via the control menu.** The AI
+  and `?` buttons are mouse targets; the `—` control box is a real `<button>`
+  (Tab + Enter) whose menu is focus-managed (first item auto-focused, arrows
+  rove, Escape closes) and carries `Agent Access (MCP)…` + `Help` alongside
+  the window actions. One menu serves both the control box and right-click.
+  The AI-panel open state lives in the WindowManager (single-open, keyed by
+  windowId) so the menu item and the button toggle the same panel.
+- **Deep links carry no `.exe`.** `#phunter.exe` reads as a dodgy download;
+  the hash slug is `programHashSlug(progName)` (strip `.exe`) and the desktop
+  opens from the hash on load + `hashchange` (`openFromHash`). `findProgram`
+  already matched names with or without the suffix, so old `.exe` links keep
+  working. The demo's `onHashChange` writes the slug; the hook's initial open
+  is ref-guarded against StrictMode's double-mount (reuse alone can't dedupe —
+  the second effect fires before the first open flushes into state).
+- **The AI panel teaches set-up, not just surface.** `agentSetup` on the
+  WindowManager (link + copyable `mcp.json` example) feeds the panel's foot;
+  the repo also ships `.cursor/mcp.json` (→ `node apps/mcp/dist/main.js`) so
+  opening this repo in Cursor offers the NT-MCP server directly (build first).
+  Verified headless with raw JSON-RPC over stdio: initialize → tools/list (6
+  tools) → phrase_generate → phrase_hunt_missing (1,529 candidates), no
+  browser involved.
 
 ## Toolchain notes
 
@@ -298,14 +339,14 @@ errors. 162 tests pass; Vite build + `tsc --noEmit` are clean.
    `mcp.winbit32.com` (local `shamir_split` shares reconstructed by the live
    `winbit32_shamir_combine`). 10 protocol tests drive the real server with
    the real MCP `Client` over `InMemoryTransport`.
-2. **Live-window agent control** — the per-app store pattern so a command can
-   drive a *specific open window* (e.g. set the active Notepad's text), the
-   honest next step past the demo's pure commands.
-3. **First app ports** — Cosigner (self-contained, proven standalone) + the
-   Phrase Hunter; each registers its commands on the bus.
-4. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
+2. **First app ports** — the **Phrase Hunter is done** (`phunter.exe` +
+   `phrase_hunt_missing`, headless over MCP). **Cosigner is next** (proven
+   standalone at `winbit32.com/cosign`); it registers its commands on the bus
+   like the rest. (Live-window agent control was dropped by design — headless
+   first; see decisions log.)
+3. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
    published consumers get `@winbit32/desktop/desktop.css` without `src`.
-5. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon,
+4. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon,
    parent-open launching and **multiple groups** are **done** (demo boots like
    the original: Accessories open + Security as a minimised `▦` icon, groups
    declared as `params.groups` on the manifest node).

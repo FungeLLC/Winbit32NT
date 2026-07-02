@@ -8,9 +8,27 @@
 
 import { useMemo } from 'react';
 import { createCommandRegistry } from '@winbit32/command-bus';
-import { DesktopStateProvider, WindowManager, registerManifestCommands } from '@winbit32/desktop';
+import {
+	DesktopStateProvider,
+	WindowManager,
+	programHashSlug,
+	registerManifestCommands,
+} from '@winbit32/desktop';
 
 import { createManifest } from './manifest.js';
+
+/** Where the headless NT-MCP entry is documented (linked from the AI panel). */
+const MCP_SETUP_URL = 'https://github.com/FungeLLC/Winbit32NT/tree/main/apps/mcp';
+
+/** A ready-to-paste `mcp.json` example for the stdio NT-MCP server. */
+const MCP_EXAMPLE = `{
+	"mcpServers": {
+		"winbit32-nt": {
+			"command": "node",
+			"args": ["/path/to/Winbit32NT/apps/mcp/dist/main.js"]
+		}
+	}
+}`;
 
 export const App = () => {
 	const { manifest, bus } = useMemo(() => {
@@ -26,9 +44,15 @@ export const App = () => {
 				programs={manifest}
 				registry={bus}
 				onHashChange={(progName) => {
-					window.location.hash = progName;
+					// Keep `.exe` out of the address bar — deep-links use the clean slug.
+					window.location.hash = programHashSlug(progName);
 				}}
 				onHelp={() => window.open('https://github.com/FungeLLC/Winbit32NT#readme', '_blank', 'noopener')}
+				agentSetup={{
+					href: MCP_SETUP_URL,
+					linkLabel: 'How to connect an agent (MCP setup)',
+					example: MCP_EXAMPLE,
+				}}
 			/>
 		</DesktopStateProvider>
 	);

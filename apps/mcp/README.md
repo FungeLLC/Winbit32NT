@@ -26,6 +26,22 @@ Point any MCP client at it, e.g. in an `mcpServers` config:
 }
 ```
 
+This repo ships **`.cursor/mcp.json`** with exactly that (repo-relative), so
+opening the repo in Cursor offers the `winbit32-nt` server once `dist/` is
+built. The desktop demo's title-bar **AI panel** shows the same snippet with
+a copy button.
+
+The server also answers raw JSON-RPC over stdio (no client library needed) —
+handy for smoke tests:
+
+```bash
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+  | node apps/mcp/dist/main.js
+```
+
 ## Tool surface
 
 `buildNtRegistry()` registers every command the NT core can run headless —

@@ -8,6 +8,7 @@ import {
 	findProgram,
 	flattenPrograms,
 	programCommands,
+	programHashSlug,
 	registerManifestCommands,
 } from '../registry.js';
 import type { Manifest } from '../types.js';
@@ -53,6 +54,18 @@ describe('findProgram', () => {
 	it('skips openLevel stubs and returns undefined for misses', () => {
 		expect(findProgram(manifest, 'open.exe')).toBeUndefined();
 		expect(findProgram(manifest, 'nope.exe')).toBeUndefined();
+	});
+});
+
+describe('programHashSlug', () => {
+	it('strips the .exe suffix (any case) and leaves other names alone', () => {
+		expect(programHashSlug('phunter.exe')).toBe('phunter');
+		expect(programHashSlug('SECTOOLS.EXE')).toBe('SECTOOLS');
+		expect(programHashSlug('readme.txt')).toBe('readme.txt');
+	});
+
+	it('round-trips through findProgram for deep-linking', () => {
+		expect(findProgram(manifest, programHashSlug('sectools.exe'))?.progName).toBe('sectools.exe');
 	});
 });
 

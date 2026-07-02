@@ -10,6 +10,7 @@ export {
 	flattenPrograms,
 	programCommands,
 	collectCommands,
+	programHashSlug,
 	registerManifestCommands,
 	type RegisterManifestResult,
 } from './registry.js';

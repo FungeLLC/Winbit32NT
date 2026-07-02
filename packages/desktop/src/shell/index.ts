@@ -12,7 +12,11 @@ export {
 	type WindowManagerApi,
 } from './useWindowManager.js';
 
-export { WindowManager, type WindowManagerProps } from './WindowManager.js';
+export {
+	WindowManager,
+	type WindowManagerProps,
+	type ControlMenuAction,
+} from './WindowManager.js';
 
 export {
 	MenuBar,
@@ -41,5 +45,6 @@ export type {
 	WindowComponent,
 	WindowComponentProps,
 	ContextMenuLabels,
+	AgentSetupInfo,
 	WindowContentNode,
 } from './types.js';

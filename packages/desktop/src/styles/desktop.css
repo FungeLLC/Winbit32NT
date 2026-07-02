@@ -134,6 +134,12 @@
 	height: 100%;
 	width: 100%;
 	position: relative;
+	/* Sit ABOVE the sibling resize handles so the window covers the bulk of
+	   each 29×29 corner box and only its outer 1px edge pokes into the border
+	   as the classic "little black line" grip (the original gave .window a
+	   very high z-index for the same effect). Without this the handles paint
+	   on top as full white squares. */
+	z-index: 1;
 	border: 1px solid #000;
 	display: flex;
 	flex-direction: column;
@@ -439,9 +445,19 @@
 }
 
 .context-menu .context-item:hover,
-.context-menu .context-item:active {
+.context-menu .context-item:active,
+.context-menu .context-item:focus {
 	background: #000080;
 	color: #fff;
+	outline: none;
+}
+
+/* Separator between the window actions and the AI/help mash-up items. */
+.context-menu .context-sep {
+	height: 0;
+	margin: 3px 2px;
+	border-top: 1px solid #808080;
+	border-bottom: 1px solid #fff;
 }
 
 /* ── Taskbar (minimised windows sit as icons along the foot) ─────── */
@@ -626,4 +642,32 @@
 
 .agent-panel__empty {
 	color: #808080;
+}
+
+/* Foot of the AI panel: how to point an agent at this desktop's bus. */
+.agent-panel__setup {
+	margin-top: 6px;
+	padding-top: 4px;
+	border-top: 1px solid #808080;
+}
+
+.agent-panel__setup a {
+	color: #000080;
+	font-weight: bold;
+}
+
+.agent-panel__example {
+	margin: 4px 0;
+	padding: 4px;
+	background: #f4f4f4;
+	border: 1px solid #808080;
+	font-family: 'Courier New', Courier, monospace;
+	font-size: 11px;
+	white-space: pre;
+	overflow-x: auto;
+	user-select: all;
+}
+
+.agent-panel__copy {
+	font-size: 11px;
 }

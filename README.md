@@ -87,7 +87,12 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   marks); double-click-maximise; minimise-to-desktop-foot (`.taskbar`); context
   menu; `MenuBar`; the classic **`DialogBox`** modal; the **16px retro
   scrollbars**; nesting (an MDI workspace inside a window); themeable via
-  `@winbit32/desktop/desktop.css`.
+  `@winbit32/desktop/desktop.css`. The `—` control box opens a
+  **keyboard-navigable system menu** (arrow keys / Enter / Escape) carrying the
+  window actions plus **Agent Access (MCP)** and **Help** — the same actions as
+  the title-bar `AI` and `?` buttons. **Deep-linking**: the desktop opens the
+  program named by the URL hash on load and on `hashchange`, and hashes carry
+  no `.exe` (`#phunter`, not `#phunter.exe` — `programHashSlug`).
 - `@winbit32/sectools-core` — the first crypto-adjacent module: local, keyless
   **BIP-39 phrase hygiene** and **Shamir secret sharing** as pure functions plus
   five ready-made command descriptors (`phrase_validate`, `phrase_complete`,
@@ -110,7 +115,9 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   Default tool names match the deployed server (`winbit32_phrase_*`,
   `winbit32_shamir_*`) and were verified **head-to-head against
   `mcp.winbit32.com`**: shares split locally reconstruct on the live server.
-  `npm run mcp`.
+  `npm run mcp`. The repo ships a **`.cursor/mcp.json`** pointing at the built
+  server, and every window's **AI panel** links the setup guide and shows a
+  copyable `mcp.json` example.
 
 Next: agent control of a specific live window, then more crypto app ports —
 the Cosigner (already proven standalone at `winbit32.com/cosign`) and the

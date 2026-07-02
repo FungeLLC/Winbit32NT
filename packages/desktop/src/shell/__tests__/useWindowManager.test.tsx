@@ -29,7 +29,14 @@ beforeEach(() => {
 
 const setup = (opts: Partial<UseWindowManagerOptions> = {}) =>
 	renderHook(
-		() => useWindowManager({ programs, generateId: newId, openDefaultPrograms: false, ...opts }),
+		() =>
+			useWindowManager({
+				programs,
+				generateId: newId,
+				openDefaultPrograms: false,
+				openFromHash: false,
+				...opts,
+			}),
 		{ wrapper },
 	);
 
@@ -138,6 +145,49 @@ describe('useWindowManager — hash', () => {
 			result.current.open('cosign.exe');
 		});
 		expect(onHashChange).not.toHaveBeenCalled();
+	});
+});
+
+describe('useWindowManager — deep-linking from the URL hash', () => {
+	afterEach(() => {
+		window.location.hash = '';
+	});
+
+	it('opens the program named by the hash on mount — slug carries no .exe', () => {
+		window.location.hash = '#cosign';
+		const { result } = setup({ openFromHash: true });
+		expect(result.current.windows.map((w) => w.progName)).toEqual(['cosign.exe']);
+	});
+
+	it('still accepts a legacy .exe hash', () => {
+		window.location.hash = '#cosign.exe';
+		const { result } = setup({ openFromHash: true });
+		expect(result.current.windows.map((w) => w.progName)).toEqual(['cosign.exe']);
+	});
+
+	it('opens (with reuse) when the hash changes after load', () => {
+		const { result } = setup({ openFromHash: true });
+		expect(result.current.windows).toHaveLength(0);
+		act(() => {
+			window.location.hash = '#cosign';
+			window.dispatchEvent(new Event('hashchange'));
+		});
+		expect(result.current.windows.map((w) => w.progName)).toEqual(['cosign.exe']);
+		act(() => {
+			window.dispatchEvent(new Event('hashchange'));
+		});
+		expect(result.current.windows).toHaveLength(1);
+	});
+
+	it('ignores invisibleToHash programs and unknown slugs', () => {
+		window.location.hash = '#clock';
+		const first = setup({ openFromHash: true });
+		expect(first.result.current.windows).toHaveLength(0);
+		first.unmount();
+
+		window.location.hash = '#no-such-app';
+		const second = setup({ openFromHash: true });
+		expect(second.result.current.windows).toHaveLength(0);
 	});
 });
 

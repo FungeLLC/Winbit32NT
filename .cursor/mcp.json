@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"winbit32-nt": {
+			"command": "node",
+			"args": ["apps/mcp/dist/main.js"]
+		}
+	}
+}

@@ -24,9 +24,11 @@
 
 import {
 	useCallback,
+	useEffect,
 	useRef,
 	useState,
 	useMemo,
+	type KeyboardEvent as ReactKeyboardEvent,
 	type MouseEvent as ReactMouseEvent,
 	type PointerEvent as ReactPointerEvent,
 	type ReactNode,
@@ -49,6 +51,7 @@ import {
 	type Size,
 } from './geometry.js';
 import type {
+	AgentSetupInfo,
 	ContextMenuLabels,
 	WindowComponent,
 	WindowComponentProps,
@@ -67,6 +70,8 @@ export interface WindowManagerProps extends WindowLifecycle {
 	onHashChange?: (progName: string) => void;
 	/** Wire the title-bar `?` help button. When omitted, the button is hidden. */
 	onHelp?: (progName: string) => void;
+	/** Agent set-up info (link + example config) shown in the AI panel. */
+	agentSetup?: AgentSetupInfo;
 	listenForOpenEvents?: boolean;
 	openDefaultPrograms?: boolean;
 	/** Extra class on the desktop root. */
@@ -83,6 +88,8 @@ const DEFAULT_LABELS: ContextMenuLabels = {
 	minimize: 'Minimise',
 	maximize: 'Maximise',
 	tile: 'Tile',
+	agentAccess: 'Agent Access (MCP)…',
+	help: 'Help',
 };
 
 const DEFAULT_SIZE: Size = { width: 350, height: 400 };
@@ -109,27 +116,86 @@ const desktopBounds = (el: HTMLElement | null): Size | null => {
 	return { width: desktop.clientWidth, height: desktop.clientHeight };
 };
 
-/** The AI (agent access) panel: the window app's agent-callable commands. */
-const AgentPanel = ({ appTitle, commands }: { appTitle: string; commands: CommandDescriptor[] }) => (
-	<div className="agent-panel" data-testid="wb-aipanel" onMouseDown={(event) => event.stopPropagation()}>
-		<div className="agent-panel__head">{appTitle} — agent commands</div>
-		{commands.length === 0 ? (
-			<div className="agent-panel__empty">No agent-callable commands.</div>
-		) : (
-			commands.map((command) => (
-				<div key={command.name} className="agent-panel__cmd">
-					<span className="agent-panel__name">{command.name}</span>
-					<div>{command.description}</div>
+/** Pointer capture that tolerates an already-gone pointer. Browsers throw
+ * NotFoundError when the pointer lifted between event dispatch and capture
+ * (seen on fast double-clicks); losing capture is harmless, crashing is not. */
+const capturePointer = (el: Element, pointerId: number): void => {
+	try {
+		el.setPointerCapture?.(pointerId);
+	} catch {
+		/* pointer already inactive */
+	}
+};
+
+const releasePointer = (el: Element, pointerId: number): void => {
+	try {
+		el.releasePointerCapture?.(pointerId);
+	} catch {
+		/* pointer already inactive */
+	}
+};
+
+/** The AI (agent access) panel: the window app's agent-callable commands,
+ * plus (when provided) how to point an agent at this desktop's bus. */
+const AgentPanel = ({
+	appTitle,
+	commands,
+	setup,
+}: {
+	appTitle: string;
+	commands: CommandDescriptor[];
+	setup?: AgentSetupInfo;
+}) => {
+	const [copied, setCopied] = useState(false);
+	const copyExample = useCallback(() => {
+		if (!setup?.example) return;
+		void navigator.clipboard?.writeText(setup.example).then(() => {
+			setCopied(true);
+			window.setTimeout(() => setCopied(false), 1500);
+		});
+	}, [setup?.example]);
+
+	return (
+		<div className="agent-panel" data-testid="wb-aipanel" onMouseDown={(event) => event.stopPropagation()}>
+			<div className="agent-panel__head">{appTitle} — agent commands</div>
+			{commands.length === 0 ? (
+				<div className="agent-panel__empty">No agent-callable commands.</div>
+			) : (
+				commands.map((command) => (
+					<div key={command.name} className="agent-panel__cmd">
+						<span className="agent-panel__name">{command.name}</span>
+						<div>{command.description}</div>
+					</div>
+				))
+			)}
+			{setup && (setup.href || setup.example) ? (
+				<div className="agent-panel__setup" data-testid="wb-aipanel-setup">
+					{setup.href ? (
+						<a href={setup.href} target="_blank" rel="noreferrer noopener">
+							{setup.linkLabel ?? 'How to connect an agent'}
+						</a>
+					) : null}
+					{setup.example ? (
+						<>
+							<pre className="agent-panel__example">{setup.example}</pre>
+							<button type="button" className="agent-panel__copy" onClick={copyExample}>
+								{copied ? 'Copied' : 'Copy example'}
+							</button>
+						</>
+					) : null}
 				</div>
-			))
-		)}
-	</div>
-);
+			) : null}
+		</div>
+	);
+};
 
 interface WindowFrameProps {
 	window: WindowInstance;
 	isFront: boolean;
 	commands: CommandDescriptor[];
+	aiOpen: boolean;
+	agentSetup?: AgentSetupInfo;
+	onToggleAi: () => void;
 	onFocus: () => void;
 	onMinimize: () => void;
 	onToggleMaximize: () => void;
@@ -150,6 +216,9 @@ const WindowFrame = ({
 	window,
 	isFront,
 	commands,
+	aiOpen,
+	agentSetup,
+	onToggleAi,
 	onFocus,
 	onMinimize,
 	onToggleMaximize,
@@ -158,7 +227,6 @@ const WindowFrame = ({
 	onContextMenu,
 	children,
 }: WindowFrameProps) => {
-	const [aiOpen, setAiOpen] = useState(false);
 	const [pos, setPos] = useState<Position>(() => {
 		const p = resolvePlacement(window);
 		return { x: p.x, y: p.y };
@@ -183,7 +251,7 @@ const WindowFrame = ({
 				origin: pos,
 				bounds: desktopBounds(event.currentTarget),
 			};
-			event.currentTarget.setPointerCapture?.(event.pointerId);
+			capturePointer(event.currentTarget, event.pointerId);
 		},
 		[window.maximized, onFocus, pos],
 	);
@@ -207,7 +275,7 @@ const WindowFrame = ({
 
 	const endDrag = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
 		dragRef.current = null;
-		event.currentTarget.releasePointerCapture?.(event.pointerId);
+		releasePointer(event.currentTarget, event.pointerId);
 	}, []);
 
 	const startResize = useCallback(
@@ -221,7 +289,7 @@ const WindowFrame = ({
 				origin: { ...pos, ...size },
 				bounds: desktopBounds(event.currentTarget),
 			};
-			event.currentTarget.setPointerCapture?.(event.pointerId);
+			capturePointer(event.currentTarget, event.pointerId);
 		},
 		[onFocus, pos, size],
 	);
@@ -243,7 +311,7 @@ const WindowFrame = ({
 
 	const endResize = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
 		resizeRef.current = null;
-		event.currentTarget.releasePointerCapture?.(event.pointerId);
+		releasePointer(event.currentTarget, event.pointerId);
 	}, []);
 
 	const stop = (fn: () => void) => (event: { stopPropagation: () => void }) => {
@@ -285,7 +353,8 @@ const WindowFrame = ({
 					className="button aibutton"
 					aria-label="Agent access (MCP)"
 					title="Agent access (MCP)"
-					onClick={stop(() => setAiOpen((open) => !open))}
+					aria-expanded={aiOpen}
+					onClick={stop(onToggleAi)}
 				>
 					AI
 				</button>
@@ -328,7 +397,7 @@ const WindowFrame = ({
 	const body = (
 		<div className={`window${window.maximized ? ' maximised' : ''}`}>
 			{titleBar}
-			{aiOpen ? <AgentPanel appTitle={window.title} commands={commands} /> : null}
+			{aiOpen ? <AgentPanel appTitle={window.title} commands={commands} setup={agentSetup} /> : null}
 			<div className="window-content">{children}</div>
 		</div>
 	);
@@ -397,46 +466,140 @@ const Taskbar = ({ minimized, onRestore }: TaskbarProps) => {
 	);
 };
 
+/** Actions the control-menu can raise: window actions plus the mash-ups
+ * (agent panel / help) that mirror the title-bar AI and `?` buttons. */
+export type ControlMenuAction = ContextMenuAction | 'agent' | 'help';
+
 interface ContextMenuProps {
 	position: { x: number; y: number };
 	labels: ContextMenuLabels;
-	onAction: (action: ContextMenuAction) => void;
+	/** Show the "Agent Access (MCP)" item (a registry is present). */
+	showAgent: boolean;
+	/** Show the "Help" item (an `onHelp` handler is wired). */
+	showHelp: boolean;
+	onAction: (action: ControlMenuAction) => void;
+	onClose: () => void;
 }
 
-const ContextMenu = ({ position, labels, onAction }: ContextMenuProps) => {
-	const items: Array<[ContextMenuAction, string]> = [
-		['close', labels.close],
+const ContextMenu = ({ position, labels, showAgent, showHelp, onAction, onClose }: ContextMenuProps) => {
+	const menuRef = useRef<HTMLDivElement>(null);
+
+	// A separator (null) splits the window actions from the AI/help mash-ups.
+	const items: Array<[ControlMenuAction, string] | null> = [
 		['restore', labels.restore],
 		['minimize', labels.minimize],
 		['maximize', labels.maximize],
 		['tile', labels.tile],
+		['close', labels.close],
 	];
+	if (showAgent || showHelp) items.push(null);
+	if (showAgent) items.push(['agent', labels.agentAccess]);
+	if (showHelp) items.push(['help', labels.help]);
+
+	// Keyboard navigation: focus the first item on open so the menu is usable
+	// straight from the keyboard (Enter/Space on the control box lands here),
+	// then arrows rove, Escape closes. Item buttons activate natively.
+	const focusItem = useCallback((index: number) => {
+		const buttons = menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
+		if (!buttons || buttons.length === 0) return;
+		const wrapped = (index + buttons.length) % buttons.length;
+		buttons[wrapped]?.focus();
+	}, []);
+
+	useEffect(() => {
+		focusItem(0);
+	}, [focusItem]);
+
+	const onKeyDown = useCallback(
+		(event: ReactKeyboardEvent<HTMLDivElement>) => {
+			const buttons = Array.from(
+				menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [],
+			);
+			const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+			if (event.key === 'ArrowDown') {
+				event.preventDefault();
+				focusItem(current + 1);
+			} else if (event.key === 'ArrowUp') {
+				event.preventDefault();
+				focusItem(current - 1);
+			} else if (event.key === 'Home') {
+				event.preventDefault();
+				focusItem(0);
+			} else if (event.key === 'End') {
+				event.preventDefault();
+				focusItem(buttons.length - 1);
+			} else if (event.key === 'Escape') {
+				event.preventDefault();
+				onClose();
+			}
+		},
+		[focusItem, onClose],
+	);
+
 	return (
 		<div
+			ref={menuRef}
 			className="context-menu"
 			role="menu"
 			data-testid="wb-contextmenu"
 			style={{ left: position.x, top: position.y }}
+			onKeyDown={onKeyDown}
 		>
-			{items.map(([action, label]) => (
-				<button
-					key={action}
-					type="button"
-					role="menuitem"
-					className="context-item"
-					onClick={() => onAction(action)}
-				>
-					{label}
-				</button>
-			))}
+			{items.map((item, index) =>
+				item === null ? (
+					// eslint-disable-next-line react/no-array-index-key
+					<div key={`sep-${index}`} className="context-sep" role="separator" aria-hidden />
+				) : (
+					<button
+						key={item[0]}
+						type="button"
+						role="menuitem"
+						className="context-item"
+						onClick={() => onAction(item[0])}
+					>
+						{item[1]}
+					</button>
+				),
+			)}
 		</div>
 	);
 };
 
 /** The desktop. Must be rendered within a `DesktopStateProvider`. */
 export const WindowManager = (props: WindowManagerProps): ReactNode => {
-	const { registry, className, labels, children, onHelp, ...options } = props;
+	const { registry, className, labels, children, onHelp, agentSetup, ...options } = props;
 	const wm = useWindowManager(options);
+
+	// The AI (agent access) panel is a single-open affair lifted here so the
+	// control-menu item and the title-bar AI button toggle the same panel.
+	const [aiWindowId, setAiWindowId] = useState<string | null>(null);
+	const toggleAi = useCallback(
+		(windowId: string) => setAiWindowId((current) => (current === windowId ? null : windowId)),
+		[],
+	);
+
+	const resolvedLabels = labels ?? DEFAULT_LABELS;
+
+	// Route the control-menu's actions: the AI/help mash-ups are handled here
+	// (they mirror the title-bar buttons); the rest go to the window brain.
+	const onMenuAction = useCallback(
+		(action: ControlMenuAction) => {
+			const windowId = wm.state.contextMenu.windowId;
+			if (action === 'agent') {
+				if (windowId) setAiWindowId(windowId);
+				wm.closeContextMenu();
+				return;
+			}
+			if (action === 'help') {
+				const target = wm.windows.find((w) => w.windowId === windowId);
+				if (target && onHelp) onHelp(target.progName);
+				wm.closeContextMenu();
+				return;
+			}
+			wm.handleContextAction(action);
+		},
+		[wm, onHelp],
+	);
 
 	const run = useCallback<WindowComponentProps['run']>(
 		(name, input) => {
@@ -485,6 +648,9 @@ export const WindowManager = (props: WindowManagerProps): ReactNode => {
 							window={window}
 							isFront={isFront}
 							commands={commands}
+							aiOpen={aiWindowId === window.windowId}
+							agentSetup={agentSetup}
+							onToggleAi={() => toggleAi(window.windowId)}
 							onFocus={() => wm.focus(window.windowId)}
 							onMinimize={() => wm.minimize(window.windowId)}
 							onToggleMaximize={() =>
@@ -523,8 +689,11 @@ export const WindowManager = (props: WindowManagerProps): ReactNode => {
 					/>
 					<ContextMenu
 						position={wm.state.contextMenu.position}
-						labels={labels ?? DEFAULT_LABELS}
-						onAction={wm.handleContextAction}
+						labels={resolvedLabels}
+						showAgent={Boolean(registry)}
+						showHelp={Boolean(onHelp)}
+						onAction={onMenuAction}
+						onClose={wm.closeContextMenu}
 					/>
 				</>
 			) : null}

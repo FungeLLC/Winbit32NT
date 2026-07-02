@@ -16,6 +16,14 @@ const withExe = (progName: string): string =>
 	progName.toLowerCase().endsWith('.exe') ? progName.toLowerCase() : `${progName.toLowerCase()}.exe`;
 
 /**
+ * The URL-hash slug for a program: its `progName` without the `.exe` suffix.
+ * We deliberately keep `.exe` out of the address bar (it reads as "dodgy
+ * download" to visitors); `findProgram` matches either form, so the slug
+ * round-trips back to the program on deep-link. e.g. `phunter.exe` → `phunter`.
+ */
+export const programHashSlug = (progName: string): string => progName.replace(/\.exe$/i, '');
+
+/**
  * Depth-first search for a program by `progName` (with or without the `.exe`
  * suffix). Skips `openLevel` stubs (which re-open in a parent manager rather
  * than render). Ported from `WindowManagerFunctions.recursiveFindProgram`.

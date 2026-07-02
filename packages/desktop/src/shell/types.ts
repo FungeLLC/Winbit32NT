@@ -46,6 +46,20 @@ export interface WindowComponentProps {
 /** A renderable window app. */
 export type WindowComponent = ComponentType<WindowComponentProps>;
 
+/**
+ * How to plug an agent into this desktop's command bus — shown at the foot of
+ * the AI (agent access) panel so the titlebar button teaches setup, not just
+ * which commands exist.
+ */
+export interface AgentSetupInfo {
+	/** Link to full setup instructions (e.g. the nt-mcp README). */
+	href?: string;
+	/** Label for the link. Defaults to "How to connect an agent". */
+	linkLabel?: string;
+	/** Verbatim config example (e.g. an `mcp.json` snippet), shown copyable. */
+	example?: string;
+}
+
 /** Optional theming labels for the context menu (defaults provided). */
 export interface ContextMenuLabels {
 	close: string;
@@ -53,6 +67,10 @@ export interface ContextMenuLabels {
 	minimize: string;
 	maximize: string;
 	tile: string;
+	/** The control-menu item that opens the agent (MCP) panel. */
+	agentAccess: string;
+	/** The control-menu item that triggers help (same as the `?` button). */
+	help: string;
 }
 
 /** Anything renderable as window content when there's no `component`. */
