@@ -393,3 +393,23 @@ the AI panel foots with the MCP setup link + copyable `mcp.json` example.
    the original: Accessories open + Security as a minimised `▦` icon, groups
    declared as `params.groups` on the manifest node).
    Remaining: drag-between-groups.
+
+## Port notes from OG (do NOT copy as-is)
+
+Recorded from the OG 2.01 release pass (full write-up in WINBIT32
+`ROADMAP.md` "NT port notes"):
+
+- **NFPT Market — total rewrite, not a port.** Disabled in OG (the UI wasn't
+  shippable). The buy/sell/mint logic already lives in `@winbit32/wallet-kit`
+  (`src/nfpt/`, signer-agnostic); NT rebuilds only the storefront on the
+  command bus (browse/buy/sell/mint as commands, the window as one caller).
+- **Dash Privacy — rethink as an Orchard-style shielded-pool app.** OG ships
+  a watch-only CoinJoin *denomination classifier* that cannot mix from a
+  browser. Dash Platform v4 brings a shielded pool
+  ([v4.0.0-rc.2](https://github.com/dashpay/platform/releases/tag/v4.0.0-rc.2))
+  that matches our Zcash note/view-key model; build on that when it
+  stabilises rather than porting the CoinJoin heuristics.
+- **Boot splash.** OG reverted to its classic black/pulsing-logo splash; the
+  teal NT-5.0-style 640×480 startup PNG belongs to THIS project and now sits
+  at `apps/demo/public/winbit32-nt-splash.png`, ready for the demo's boot
+  screen.
