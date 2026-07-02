@@ -29,14 +29,18 @@ Point any MCP client at it, e.g. in an `mcpServers` config:
 ## Tool surface
 
 `buildNtRegistry()` registers every command the NT core can run headless —
-today the five `@winbit32/sectools-core` commands (BIP-39 phrase hygiene +
-Shamir secret sharing; local, keyless, offline). Tool names take the
-`winbit32_` prefix by default (override with `NT_MCP_TOOL_PREFIX`), so the
-surface is name-for-name the deployed `mcp.winbit32.com` utility family:
+today the five `@winbit32/sectools-core` SecTools commands (BIP-39 phrase
+hygiene + Shamir secret sharing) plus the NT-first **Phrase Hunter**; all
+local, keyless, offline. Tool names take the `winbit32_` prefix by default
+(override with `NT_MCP_TOOL_PREFIX`). The SecTools five are name-for-name the
+deployed `mcp.winbit32.com` utility family:
 
 `winbit32_phrase_validate` · `winbit32_phrase_complete` ·
 `winbit32_phrase_generate` · `winbit32_shamir_split` ·
 `winbit32_shamir_combine`
+
+…plus `winbit32_phrase_hunt_missing` (recover a phrase missing one word —
+NT-first, not yet on the hosted server).
 
 **Verified head-to-head (Jun 2026):** shares split by this server were
 reconstructed by the deployed `winbit32_shamir_combine` at

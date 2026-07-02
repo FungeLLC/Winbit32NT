@@ -27,7 +27,7 @@ import {
 	type CommandRegistry,
 	type CommandToolDescriptor,
 } from '@winbit32/command-bus';
-import { createSecToolsCommands } from '@winbit32/sectools-core';
+import { createPhraseHunterCommands, createSecToolsCommands } from '@winbit32/sectools-core';
 
 /** Server identity, reported during the MCP `initialize` handshake. */
 export const SERVER_NAME = 'winbit32-nt';
@@ -50,12 +50,14 @@ export interface NtMcpServerOptions {
 
 /**
  * Build the headless NT command registry: every command the NT core can run
- * without a browser. Today that is the five SecTools commands; as more core
- * packages land (cosigner-core, phrase-hunter-core, …) they register here
- * and appear as agent tools with no further MCP work.
+ * without a browser. Today that is the five deployed-parity SecTools commands
+ * plus the NT-first Phrase Hunter; as more core packages land (cosigner-core,
+ * …) they register here and appear as agent tools with no further MCP work.
  */
 export const buildNtRegistry = (): CommandRegistry =>
-	createCommandRegistry().registerAll(createSecToolsCommands());
+	createCommandRegistry()
+		.registerAll(createSecToolsCommands())
+		.registerAll(createPhraseHunterCommands());
 
 /** MCP result envelope: a single JSON text block, as the deployed host emits. */
 const asContent = (value: unknown) => ({

@@ -125,7 +125,7 @@ source.
 
 `apps/demo` — a runnable Vite app that mounts `<WindowManager>` with the
 classic shake-down apps (proven first, exactly as the original WINBIT32 desktop
-was) plus the first keyless-crypto app, **SecTools**:
+was) plus the first keyless-crypto apps, **SecTools** and **Phrase Hunter**:
 
 - **Notepad** — textarea backed by isolated state (survives minimise). Menu
   drives the bus: `notepad_stats` (word count) and `clock_now` (insert
@@ -146,6 +146,17 @@ was) plus the first keyless-crypto app, **SecTools**:
   Generate → a valid 12-word phrase; Split `deadbeefcafe1234` (5, threshold 3) →
   Combine reconstructs it exactly; the title-bar **AI** button lists all five as
   agent commands. All local, keyless, offline.
+- **Phrase Hunter** (`phunter.exe`) — the second Security-group app and the
+  first WINBIT32 *app port*: recover a BIP-39 phrase missing ONE word. A thin
+  caller of the single `phrase_hunt_missing` command (its own app family, not
+  in the deployed-parity SecTools set). The original had three modes but only
+  "missing word" worked; NT ships that one, done right. Because the core search
+  is pure and fast (a fast-path checksum, ~100× quicker than re-validating each
+  candidate — the difference between snappy and a 14-second freeze), there is
+  no batching or progress bar: hunting all 12 positions of an 11-word stem is
+  one synchronous call. Verified in the browser: an 11-word stem → 1,529 valid
+  completions from 24,576 tries (12 × 2048); the AI button lists
+  `phrase_hunt_missing`; the same command runs headless over MCP.
 - **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
   (File / Help) over a **nested `WindowManager`** (the MDI workspace). Programs
   live in group *sub-windows* declared on the manifest node as `params.groups` —

@@ -17,6 +17,12 @@ export {
 	type PhraseValidation,
 } from './phrase.js';
 export {
+	huntMissingWord,
+	ANY_POSITION,
+	type HuntCandidate,
+	type MissingWordHunt,
+} from './hunter.js';
+export {
 	combineSecretShares,
 	parseShares,
 	splitSecretHex,
@@ -24,4 +30,9 @@ export {
 	type ShamirCombine,
 	type ShamirSplit,
 } from './shamir.js';
-export { createSecToolsCommands, SECTOOLS_APP } from './commands.js';
+export {
+	createSecToolsCommands,
+	createPhraseHunterCommands,
+	SECTOOLS_APP,
+	PHRASE_HUNTER_APP,
+} from './commands.js';

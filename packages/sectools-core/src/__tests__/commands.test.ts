@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { createCommandRegistry, toToolDescriptors } from '@winbit32/command-bus';
 
-import { createSecToolsCommands, SECTOOLS_APP } from '../commands.js';
+import {
+	createPhraseHunterCommands,
+	createSecToolsCommands,
+	PHRASE_HUNTER_APP,
+	SECTOOLS_APP,
+} from '../commands.js';
 
 const registry = () => {
 	const bus = createCommandRegistry();
@@ -10,20 +15,32 @@ const registry = () => {
 	return bus;
 };
 
+/** The deployed-parity SecTools family, sorted. */
+const SECTOOLS_COMMAND_NAMES = [
+	'phrase_complete',
+	'phrase_generate',
+	'phrase_validate',
+	'shamir_combine',
+	'shamir_split',
+];
+
 describe('createSecToolsCommands', () => {
-	it('exposes the five winbit32_* SecTools tools, all local (custody none)', () => {
+	it('exposes the five deployed-parity SecTools tools, all local (custody none)', () => {
 		const commands = createSecToolsCommands();
-		expect(commands.map((c) => c.name).sort()).toEqual([
-			'phrase_complete',
-			'phrase_generate',
-			'phrase_validate',
-			'shamir_combine',
-			'shamir_split',
-		]);
+		expect(commands.map((c) => c.name).sort()).toEqual(SECTOOLS_COMMAND_NAMES);
 		for (const command of commands) {
 			expect(command.app).toBe(SECTOOLS_APP);
 			expect(command.custody).toBe('none');
 		}
+	});
+
+	it('keeps the Phrase Hunter as a separate app family (its own factory)', () => {
+		const hunter = createPhraseHunterCommands();
+		expect(hunter.map((c) => c.name)).toEqual(['phrase_hunt_missing']);
+		expect(hunter[0]!.app).toBe(PHRASE_HUNTER_APP);
+		expect(hunter[0]!.custody).toBe('none');
+		// It is NOT in the deployed-parity SecTools set.
+		expect(createSecToolsCommands().map((c) => c.name)).not.toContain('phrase_hunt_missing');
 	});
 
 	it('is a factory — fresh instances each call (no shared state)', () => {
@@ -32,7 +49,7 @@ describe('createSecToolsCommands', () => {
 
 	it('registers on a bus and runs from the "UI" side', async () => {
 		const bus = registry();
-		expect(bus.size).toBe(5);
+		expect(bus.size).toBe(SECTOOLS_COMMAND_NAMES.length);
 
 		const valid = await bus.execute('phrase_validate', {
 			phrase: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
@@ -47,13 +64,7 @@ describe('createSecToolsCommands', () => {
 	it('is mountable by an MCP host and shares the SAME handler (UI↔MCP loop)', async () => {
 		const bus = registry();
 		const tools = toToolDescriptors(bus);
-		expect(tools.map((t) => t.name).sort()).toEqual([
-			'phrase_complete',
-			'phrase_generate',
-			'phrase_validate',
-			'shamir_combine',
-			'shamir_split',
-		]);
+		expect(tools.map((t) => t.name).sort()).toEqual(SECTOOLS_COMMAND_NAMES);
 
 		// Split from the "MCP" side, combine from the "UI" side — one implementation.
 		const splitTool = tools.find((t) => t.name === 'shamir_split');

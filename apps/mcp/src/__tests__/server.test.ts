@@ -21,6 +21,9 @@ const DEPLOYED_TOOL_NAMES = [
 	'winbit32_shamir_combine',
 ];
 
+/** The full headless surface = deployed parity + NT-first additions. */
+const NT_TOOL_NAMES = [...DEPLOYED_TOOL_NAMES, 'winbit32_phrase_hunt_missing'];
+
 /** Boot a linked client+server pair; callers get the connected client. */
 const connect = async (server = createNtMcpServer()): Promise<Client> => {
 	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -38,12 +41,16 @@ const jsonOf = (result: { content?: unknown }): unknown => {
 };
 
 describe('nt-mcp — initialize + tools/list', () => {
-	it('identifies as winbit32-nt and lists the five SecTools tools under the deployed names', async () => {
+	it('identifies as winbit32-nt and lists the SecTools tools under the deployed names', async () => {
 		const client = await connect();
 		expect(client.getServerVersion()?.name).toBe(SERVER_NAME);
 
 		const { tools } = await client.listTools();
-		expect(tools.map((tool) => tool.name).sort()).toEqual([...DEPLOYED_TOOL_NAMES].sort());
+		const names = tools.map((tool) => tool.name);
+		// The deployed-parity family is present name-for-name…
+		expect(names).toEqual(expect.arrayContaining(DEPLOYED_TOOL_NAMES));
+		// …plus the NT-first Phrase Hunter, and nothing else.
+		expect(names.sort()).toEqual([...NT_TOOL_NAMES].sort());
 	});
 
 	it('serves each tool the bus JSON Schema (types, required, enum, bounds)', async () => {
@@ -157,6 +164,7 @@ describe('nt-mcp — registry contents', () => {
 		expect(registry.list().map((command) => command.name).sort()).toEqual([
 			'phrase_complete',
 			'phrase_generate',
+			'phrase_hunt_missing',
 			'phrase_validate',
 			'shamir_combine',
 			'shamir_split',

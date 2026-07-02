@@ -1,6 +1,8 @@
+import { validateMnemonic } from '@scure/bip39';
+import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { describe, expect, it } from 'vitest';
 
-import { completePhrase, generatePhrase, validatePhrase } from '../phrase.js';
+import { completePhrase, generatePhrase, isChecksumValidWords, validatePhrase } from '../phrase.js';
 
 // The canonical zero-entropy BIP-39 test vector (16 zero bytes).
 const VALID_12 = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
@@ -61,6 +63,37 @@ describe('completePhrase', () => {
 	it('throws on unknown words', () => {
 		const eleven = ['notaword', ...Array(10).fill('abandon')].join(' ');
 		expect(() => completePhrase(eleven)).toThrow(/Unknown word/);
+	});
+});
+
+describe('isChecksumValidWords — fast path agrees with the library', () => {
+	it('accepts the canonical vector and rejects a mutated checksum', () => {
+		expect(isChecksumValidWords(VALID_12.split(' '))).toBe(true);
+		expect(isChecksumValidWords(`${ELEVEN_ABANDON} abandon`.split(' '))).toBe(false);
+	});
+
+	it('rejects bad lengths and unknown words rather than throwing', () => {
+		expect(isChecksumValidWords(['abandon', 'about'])).toBe(false);
+		expect(isChecksumValidWords(['notaword', ...Array(11).fill('abandon')])).toBe(false);
+	});
+
+	it('matches validateMnemonic across every completion of an 11-word stem (all 2048)', () => {
+		const stem = ELEVEN_ABANDON.split(' ');
+		for (const word of wordlist) {
+			const words = [...stem, word];
+			expect(isChecksumValidWords(words)).toBe(validateMnemonic(words.join(' '), wordlist));
+		}
+	});
+
+	it('matches validateMnemonic for a sample of generated 24-word phrases', () => {
+		for (let i = 0; i < 20; i += 1) {
+			const words = generatePhrase(24).phrase.split(' ');
+			expect(isChecksumValidWords(words)).toBe(true);
+			// Flip the last word to a neighbour: usually breaks the checksum.
+			const swapped = [...words];
+			swapped[23] = wordlist[(wordlist.indexOf(words[23]!) + 1) % wordlist.length]!;
+			expect(isChecksumValidWords(swapped)).toBe(validateMnemonic(swapped.join(' '), wordlist));
+		}
 	});
 });
 

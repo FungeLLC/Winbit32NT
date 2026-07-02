@@ -8,12 +8,13 @@
  */
 
 import type { Manifest, Program } from '@winbit32/desktop';
-import { createSecToolsCommands } from '@winbit32/sectools-core';
+import { createPhraseHunterCommands, createSecToolsCommands } from '@winbit32/sectools-core';
 
 import { Calculator } from './apps/Calculator.js';
 import { Clock } from './apps/Clock.js';
 import { Notepad } from './apps/Notepad.js';
 import { Paint } from './apps/Paint.js';
+import { PhraseHunter } from './apps/PhraseHunter.js';
 import { ProgramManager } from './apps/ProgramManager.js';
 import { SecTools } from './apps/SecTools.js';
 import { evaluate } from './apps/calc/evaluate.js';
@@ -142,6 +143,17 @@ const apps: Program[] = [
 		initialPosition: { x: 'auto', y: 'auto', width: 470, height: 400 },
 		commands: createSecToolsCommands(),
 	},
+	{
+		// The Phrase Hunter: recover a BIP-39 phrase missing one word. Its
+		// single command (phrase_hunt_missing) is NT-first and lives in its
+		// own app family, driven purely through the bus.
+		progName: 'phunter.exe',
+		title: 'Phrase Hunter',
+		icon: '🕵️',
+		component: PhraseHunter,
+		initialPosition: { x: 'auto', y: 'auto', width: 420, height: 460 },
+		commands: createPhraseHunterCommands(),
+	},
 ];
 
 /** Project an app list into the launcher-item shape a program group renders. */
@@ -160,7 +172,8 @@ const toItems = (programs: Program[]) =>
  * icons.
  */
 export const createManifest = (): Manifest => {
-	const isSecurity = (app: Program) => app.progName === 'sectools.exe';
+	const SECURITY_APPS = new Set(['sectools.exe', 'phunter.exe']);
+	const isSecurity = (app: Program) => SECURITY_APPS.has(app.progName);
 	const progman: Program = {
 		progName: 'progman.exe',
 		title: 'Program Manager',

@@ -9,11 +9,52 @@
  * MATERIAL IN FLIGHT — callers who care should run them locally.
  */
 
+import { sha256 } from '@noble/hashes/sha2.js';
 import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
 
 /** Full mnemonic word counts BIP-39 permits. */
 export const VALID_PHRASE_LENGTHS = [12, 15, 18, 21, 24] as const;
+
+/** word → 2048-word-list index, built once (the library rebuilds it per call). */
+const WORD_INDEX: ReadonlyMap<string, number> = new Map(wordlist.map((word, index) => [word, index]));
+
+/**
+ * Fast BIP-39 checksum check for words already known to be in the wordlist
+ * and of a valid full length. Packs the 11-bit indices into the entropy
+ * bytes, SHA-256s them and compares the leading checksum bits — one hash, no
+ * NFKD and no per-call 2048-word re-validation, so it is ~100× faster than
+ * `validateMnemonic` (the difference between a snappy Hunter and a 14-second
+ * freeze). Cross-checked against the library in the tests.
+ *
+ * Precondition (the callers guarantee it): every word is in the wordlist and
+ * `words.length` is one of {@link VALID_PHRASE_LENGTHS}. Returns `false` for
+ * anything else rather than throwing.
+ */
+export const isChecksumValidWords = (words: string[]): boolean => {
+	if (!(VALID_PHRASE_LENGTHS as readonly number[]).includes(words.length)) return false;
+	const totalBits = words.length * 11;
+	const checksumBits = totalBits / 33; // 4..8 — always fits the hash's first byte
+	const entropyBits = totalBits - checksumBits;
+	const entropy = new Uint8Array(entropyBits / 8);
+
+	let bit = 0;
+	let checksum = 0;
+	for (const word of words) {
+		const index = WORD_INDEX.get(word);
+		if (index === undefined) return false;
+		for (let shift = 10; shift >= 0; shift -= 1) {
+			const value = (index >> shift) & 1;
+			if (bit < entropyBits) {
+				entropy[bit >> 3]! |= value << (7 - (bit & 7));
+			} else {
+				checksum = (checksum << 1) | value;
+			}
+			bit += 1;
+		}
+	}
+	return sha256(entropy)[0]! >> (8 - checksumBits) === checksum;
+};
 
 /** Word counts one short of a valid phrase — a checksum word can complete them. */
 export const COMPLETABLE_LENGTHS = [11, 14, 17, 20, 23] as const;
@@ -28,7 +69,7 @@ const STRENGTH_BY_LENGTH: Record<number, number> = {
 };
 
 /** Split a phrase into normalised (trimmed, lower-cased) words. */
-const normaliseWords = (phrase: string): string[] =>
+export const normaliseWords = (phrase: string): string[] =>
 	String(phrase ?? '')
 		.trim()
 		.toLowerCase()
@@ -84,7 +125,7 @@ export const completePhrase = (partialPhrase: string): PhraseCompletion => {
 	if (unknown.length > 0) {
 		throw new Error(`Unknown word(s): ${unknown.join(', ')}`);
 	}
-	const candidates = wordlist.filter((word) => validateMnemonic([...words, word].join(' '), wordlist));
+	const candidates = wordlist.filter((word) => isChecksumValidWords([...words, word]));
 	return { candidates, position: words.length + 1 };
 };
 

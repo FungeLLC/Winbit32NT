@@ -95,14 +95,15 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   `winbit32_*` MCP tools. Same `shamirs-secret-sharing` library as the deployed
   server (byte-compatible shares); pure/browser-safe, no polyfills.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
-  Paintbrush**) plus **Security Tools** (the SecTools GUI), launched from a
-  **Program Manager** shell (no desktop icons) with real program groups: an
-  **Accessories** group opens, a **Security** group starts as a minimised `▦`
-  icon — the original Program Manager look. App interiors follow the original
-  apps (white Calculator grid, Courier Clock, plain Notepad). SecTools'
-  Generate/Validate and Shamir Split/Combine buttons run the very commands its
-  title-bar **AI** button lists — proving the GUI↔command-bus↔MCP loop with
-  real crypto. `npm run dev`.
+  Paintbrush**) plus a **Security** program group (**Security Tools** and the
+  **Phrase Hunter**), launched from a **Program Manager** shell (no desktop
+  icons) with real program groups: an **Accessories** group opens, the
+  **Security** group starts as a minimised `▦` icon — the original Program
+  Manager look. App interiors follow the original apps (white Calculator grid,
+  Courier Clock, plain Notepad). SecTools' Generate/Validate and Shamir
+  Split/Combine buttons — and the Phrase Hunter's missing-word search — run the
+  very commands their title-bar **AI** button lists, proving the
+  GUI↔command-bus↔MCP loop with real crypto. `npm run dev`.
 - `apps/mcp` — the **headless NT-MCP entry**: a stdio MCP server that mounts
   the same bus for agents (`tools/list` served from the bus's own JSON-Schema
   generator, `tools/call` through the self-validating descriptor handlers).
