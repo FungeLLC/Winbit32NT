@@ -22,7 +22,12 @@ const DEPLOYED_TOOL_NAMES = [
 ];
 
 /** The full headless surface = deployed parity + NT-first additions. */
-const NT_TOOL_NAMES = [...DEPLOYED_TOOL_NAMES, 'winbit32_phrase_hunt_missing'];
+const NT_TOOL_NAMES = [
+	...DEPLOYED_TOOL_NAMES,
+	'winbit32_phrase_hunt_missing',
+	'winbit32_cosign_session_create',
+	'winbit32_cosign_invite_parse',
+];
 
 /** Boot a linked client+server pair; callers get the connected client. */
 const connect = async (server = createNtMcpServer()): Promise<Client> => {
@@ -106,6 +111,27 @@ describe('nt-mcp — tools/call', () => {
 		expect(checked).toMatchObject({ valid: true });
 	});
 
+	it('round-trips a cosign session: create → parse through the protocol', async () => {
+		const client = await connect();
+		const created = jsonOf(
+			await client.callTool({ name: 'winbit32_cosign_session_create', arguments: {} }),
+		) as { sessionId: string; qrPayload: string; deepLink: string };
+		expect(created.qrPayload.startsWith('WB32COSIGN:1:')).toBe(true);
+
+		// Parse the deep link (not the raw payload) — the harder path.
+		const parsed = jsonOf(
+			await client.callTool({
+				name: 'winbit32_cosign_invite_parse',
+				arguments: { payload: created.deepLink },
+			}),
+		);
+		expect(parsed).toMatchObject({
+			kind: 'wb32cosign',
+			sessionId: created.sessionId,
+			hasEncKey: true,
+		});
+	});
+
 	it('round-trips Shamir split → combine through the protocol', async () => {
 		const client = await connect();
 		const split = jsonOf(
@@ -162,6 +188,8 @@ describe('nt-mcp — registry contents', () => {
 	it('buildNtRegistry carries exactly the headless command surface', () => {
 		const registry = buildNtRegistry();
 		expect(registry.list().map((command) => command.name).sort()).toEqual([
+			'cosign_invite_parse',
+			'cosign_session_create',
 			'phrase_complete',
 			'phrase_generate',
 			'phrase_hunt_missing',

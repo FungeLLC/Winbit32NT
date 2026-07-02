@@ -24,6 +24,12 @@ This is ours.
 - **`@winbit32/sectools-core`** (landed): the first crypto-adjacent module —
   local, keyless BIP-39 phrase hygiene + Shamir secret sharing as pure functions
   and five command descriptors mirroring the live `winbit32_*` MCP tools.
+- **`@winbit32/cosign-core`** (landed, phase 1): the Cosigner protocol core —
+  WB32COSIGN session codec, payload classification, the AES-GCM + deflate
+  message envelope (v1 fallback preserved) and the pluggable transports
+  (BroadcastChannel / HTTP relay / manual QR chunking / WebRTC / fan-out) —
+  wire-compatible with the deployed cosigner; plus the `cosign_session_create`
+  / `cosign_invite_parse` commands. Keyless by design; MPC/WASM is phase 2.
 - **`apps/mcp` — `@winbit32/nt-mcp`** (landed): the headless agent transport —
   a stdio MCP server mounting the same bus (`winbit32_*` names by default),
   verified head-to-head against the deployed `mcp.winbit32.com`.
@@ -173,6 +179,16 @@ was) plus the first keyless-crypto apps, **SecTools** and **Phrase Hunter**:
   one synchronous call. Verified in the browser: an 11-word stem → 1,529 valid
   completions from 24,576 tries (12 × 2048); the AI button lists
   `phrase_hunt_missing`; the same command runs headless over MCP.
+- **Cosigner** (`cosign.exe`) — the third Security-group app and the first
+  slice of the flagship port: phase 1 of the WINBIT32 MPC Cosigner. Keeps the
+  original's **Minesweeper disguise** (the help text hides *behind* the cell
+  buttons and is exposed by flood reveals; LCD mines/timer counters; smiley;
+  first-click mercy) — the game logic is a pure, tested module. The working
+  surface is the WB32COSIGN **session plane** through the bus: **Session…**
+  runs `cosign_session_create` (QR payload + deep link, copy buttons);
+  **Parse…** runs `cosign_invite_parse` (family, session id, relay, key
+  presence — deep links unwrapped). QR *rendering* and the MPC rounds arrive
+  with phase 2.
 - **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
   (File / Help) over a **nested `WindowManager`** (the MDI workspace). Programs
   live in group *sub-windows* declared on the manifest node as `params.groups` —
@@ -201,7 +217,7 @@ errors. Deep-linking verified live: `/#phunter` opens the Phrase Hunter on
 load (one instance, StrictMode notwithstanding); the control menu lists
 `Restore … Close · Agent Access (MCP)… · Help` with focus on the first item;
 the AI panel foots with the MCP setup link + copyable `mcp.json` example.
-195 tests pass; Vite build + `tsc --noEmit` are clean.
+256 tests pass; Vite build + `tsc -b` are clean.
 
 ## Decisions log
 
@@ -305,6 +321,27 @@ the AI panel foots with the MCP setup link + copyable `mcp.json` example.
   Verified headless with raw JSON-RPC over stdio: initialize → tools/list (6
   tools) → phrase_generate → phrase_hunt_missing (1,529 candidates), no
   browser involved.
+- **The Cosigner ports in phases; phase 1 is the keyless session plane.** The
+  original `CosignerApp.jsx` is ~2,000 lines fusing session identity, envelope
+  crypto, four transports, QR scanning, vault parsing and WASM MPC. NT splits
+  it at the custody line: `@winbit32/cosign-core` carries everything that
+  never touches key material (payload/session/envelope/transports — the parts
+  that must stay **wire-compatible** with the deployed cosigner), and the MPC
+  rounds + vault shares come later behind a provider seam (the WASM dependency
+  is heavy and custody-bearing). The wire formats are the contract: the
+  `WB32COSIGN:1:` QR codec, the v2 `base64(AES-256-GCM(deflate-raw([tag][payload])))`
+  envelope with v1 fallback, the relay HTTP API and the `M:{part}:{total}:`
+  manual chunk framing are all byte-identical to the original (regression
+  suites port the original's test cases, plus a hand-crafted v1 envelope
+  interop test).
+- **cosign-core rides platform primitives only.** WebCrypto, `CompressionStream`,
+  `BroadcastChannel` and `fetch` exist natively in browsers *and* Node ≥ 18, so
+  the package has zero runtime deps and the same code runs headless (MCP) and
+  in the demo. WebRTC is the one browser-only piece: `webRtcAvailable()` guards
+  it and `createDefaultTransports` degrades to BroadcastChannel + relay under
+  Node. The transports carry shared 429-aware exponential backoff
+  (`RateLimitBackoff` honouring `Retry-After`) because the public relay rate
+  limits and the signal poller (800ms) trips it whenever WebRTC can't connect.
 
 ## Toolchain notes
 
@@ -340,10 +377,15 @@ the AI panel foots with the MCP setup link + copyable `mcp.json` example.
    `winbit32_shamir_combine`). 10 protocol tests drive the real server with
    the real MCP `Client` over `InMemoryTransport`.
 2. **First app ports** — the **Phrase Hunter is done** (`phunter.exe` +
-   `phrase_hunt_missing`, headless over MCP). **Cosigner is next** (proven
-   standalone at `winbit32.com/cosign`); it registers its commands on the bus
-   like the rest. (Live-window agent control was dropped by design — headless
-   first; see decisions log.)
+   `phrase_hunt_missing`, headless over MCP). **Cosigner phase 1 is done**:
+   `@winbit32/cosign-core` (payload / session codec / envelope / transports,
+   wire-compatible with the deployed cosigner, 51 tests) + the `cosign.exe`
+   demo app (Minesweeper disguise, Session…/Parse… panels) + the two commands
+   served over NT-MCP (`winbit32_cosign_session_create` / `_invite_parse`,
+   verified over raw stdio and in-browser). **Cosigner phase 2 is next**:
+   vault-share loading and the MPC rounds (DKLS/Schnorr/FROST WASM) behind a
+   provider seam, plus QR rendering/scanning in the demo app. (Live-window
+   agent control was dropped by design — headless first; see decisions log.)
 3. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
    published consumers get `@winbit32/desktop/desktop.css` without `src`.
 4. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon,

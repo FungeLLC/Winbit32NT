@@ -8,10 +8,12 @@
  */
 
 import type { Manifest, Program } from '@winbit32/desktop';
+import { createCosignCommands } from '@winbit32/cosign-core';
 import { createPhraseHunterCommands, createSecToolsCommands } from '@winbit32/sectools-core';
 
 import { Calculator } from './apps/Calculator.js';
 import { Clock } from './apps/Clock.js';
+import { Cosigner } from './apps/Cosigner.js';
 import { Notepad } from './apps/Notepad.js';
 import { Paint } from './apps/Paint.js';
 import { PhraseHunter } from './apps/PhraseHunter.js';
@@ -154,6 +156,18 @@ const apps: Program[] = [
 		initialPosition: { x: 'auto', y: 'auto', width: 420, height: 460 },
 		commands: createPhraseHunterCommands(),
 	},
+	{
+		// The Cosigner (phase 1): the WB32COSIGN session plane from
+		// @winbit32/cosign-core — mint and parse co-signing invitations —
+		// idling behind the original's Minesweeper disguise. MPC rounds
+		// (WASM) and vault shares arrive in a later phase.
+		progName: 'cosign.exe',
+		title: 'Cosigner',
+		icon: '🔏',
+		component: Cosigner,
+		initialPosition: { x: 'auto', y: 'auto', width: 320, height: 480 },
+		commands: createCosignCommands(),
+	},
 ];
 
 /** Project an app list into the launcher-item shape a program group renders. */
@@ -172,7 +186,7 @@ const toItems = (programs: Program[]) =>
  * icons.
  */
 export const createManifest = (): Manifest => {
-	const SECURITY_APPS = new Set(['sectools.exe', 'phunter.exe']);
+	const SECURITY_APPS = new Set(['sectools.exe', 'phunter.exe', 'cosign.exe']);
 	const isSecurity = (app: Program) => SECURITY_APPS.has(app.progName);
 	const progman: Program = {
 		progName: 'progman.exe',

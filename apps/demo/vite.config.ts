@@ -15,6 +15,7 @@ export default defineConfig({
 			{ find: '@winbit32/desktop', replacement: at('../../packages/desktop/src/index.ts') },
 			{ find: '@winbit32/command-bus', replacement: at('../../packages/command-bus/src/index.ts') },
 			{ find: '@winbit32/sectools-core', replacement: at('../../packages/sectools-core/src/index.ts') },
+			{ find: '@winbit32/cosign-core', replacement: at('../../packages/cosign-core/src/index.ts') },
 		],
 	},
 });

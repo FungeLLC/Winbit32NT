@@ -1,0 +1,40 @@
+{
+	"name": "@winbit32/cosign-core",
+	"version": "0.0.1",
+	"description": "Winbit32NT Cosigner protocol core: WB32COSIGN session invitations (QR codec + deep links), the AES-256-GCM + deflate message envelope, and the pluggable transports (BroadcastChannel / HTTP relay / manual QR chunking / WebRTC) — the wire-compatible foundation of browser-to-browser MPC co-signing, headless-capable and React-free.",
+	"license": "MIT",
+	"author": "Winbit32",
+	"homepage": "https://winbit32.com",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/FungeLLC/Winbit32NT.git",
+		"directory": "packages/cosign-core"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=18"
+	},
+	"peerDependencies": {
+		"@winbit32/command-bus": "^0.0.1"
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"clean": "rm -rf dist"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

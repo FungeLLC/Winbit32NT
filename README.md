@@ -42,6 +42,7 @@ wallet engine is `@winbit32/wallet-kit`.
 packages/
   command-bus/   @winbit32/command-bus — the command kernel (this is the core)
   sectools-core/ @winbit32/sectools-core — keyless BIP-39 + Shamir commands
+  cosign-core/   @winbit32/cosign-core — the Cosigner protocol core (sessions, envelope, transports)
   desktop/       @winbit32/desktop — the window system + retro chrome
 apps/
   demo/          @winbit32/demo — runnable desktop with the classic + SecTools apps
@@ -99,29 +100,44 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   `phrase_generate`, `shamir_split`, `shamir_combine`) that mirror the live
   `winbit32_*` MCP tools. Same `shamirs-secret-sharing` library as the deployed
   server (byte-compatible shares); pure/browser-safe, no polyfills.
+- `@winbit32/cosign-core` — **phase 1 of the Cosigner port**: the keyless
+  protocol core of the browser-to-browser MPC cosigner. The
+  `WB32COSIGN:1:<session>:<key>[:relay]` QR/deep-link codec, payload
+  classification for every WB32 family, the AES-256-GCM + deflate message
+  envelope (v2 wire format with v1 fallback), and the pluggable transports
+  (BroadcastChannel / HTTP relay with 429 backoff / air-gapped manual QR
+  chunking / WebRTC / fan-out) — **wire-compatible with the deployed cosigner**
+  at `winbit32.com/cosign`. Ships `cosign_session_create` and
+  `cosign_invite_parse` as bus commands. Platform primitives only (WebCrypto,
+  CompressionStream, fetch) — runs in the browser and headless Node ≥ 18. The
+  MPC rounds (DKLS/Schnorr/FROST WASM) and vault shares are the next phase.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
-  Paintbrush**) plus a **Security** program group (**Security Tools** and the
-  **Phrase Hunter**), launched from a **Program Manager** shell (no desktop
-  icons) with real program groups: an **Accessories** group opens, the
-  **Security** group starts as a minimised `▦` icon — the original Program
-  Manager look. App interiors follow the original apps (white Calculator grid,
-  Courier Clock, plain Notepad). SecTools' Generate/Validate and Shamir
-  Split/Combine buttons — and the Phrase Hunter's missing-word search — run the
-  very commands their title-bar **AI** button lists, proving the
-  GUI↔command-bus↔MCP loop with real crypto. `npm run dev`.
+  Paintbrush**) plus a **Security** program group (**Security Tools**, the
+  **Phrase Hunter** and the **Cosigner**), launched from a **Program Manager**
+  shell (no desktop icons) with real program groups: an **Accessories** group
+  opens, the **Security** group starts as a minimised `▦` icon — the original
+  Program Manager look. App interiors follow the original apps (white
+  Calculator grid, Courier Clock, plain Notepad). SecTools' Generate/Validate
+  and Shamir Split/Combine buttons — and the Phrase Hunter's missing-word
+  search — run the very commands their title-bar **AI** button lists, proving
+  the GUI↔command-bus↔MCP loop with real crypto. The **Cosigner** keeps the
+  original's Minesweeper disguise (help text hides behind the cells) and
+  drives the session plane through the bus: **Session…** mints an invitation
+  (QR payload + deep link), **Parse…** classifies one. `npm run dev`.
 - `apps/mcp` — the **headless NT-MCP entry**: a stdio MCP server that mounts
   the same bus for agents (`tools/list` served from the bus's own JSON-Schema
   generator, `tools/call` through the self-validating descriptor handlers).
   Default tool names match the deployed server (`winbit32_phrase_*`,
   `winbit32_shamir_*`) and were verified **head-to-head against
   `mcp.winbit32.com`**: shares split locally reconstruct on the live server.
-  `npm run mcp`. The repo ships a **`.cursor/mcp.json`** pointing at the built
-  server, and every window's **AI panel** links the setup guide and shows a
-  copyable `mcp.json` example.
+  Now also serves `winbit32_cosign_session_create` /
+  `winbit32_cosign_invite_parse`. `npm run mcp`. The repo ships a
+  **`.cursor/mcp.json`** pointing at the built server, and every window's
+  **AI panel** links the setup guide and shows a copyable `mcp.json` example.
 
-Next: agent control of a specific live window, then more crypto app ports —
-the Cosigner (already proven standalone at `winbit32.com/cosign`) and the
-Phrase Hunter. The migration plan and sequencing live in the original repo's
+Next: the Cosigner phase 2 (vault-share loading + the WASM MPC rounds behind
+a provider seam), then more crypto app ports. The migration plan and
+sequencing live in the original repo's
 [ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
 
 ## Licence

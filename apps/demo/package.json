@@ -12,6 +12,7 @@
 	},
 	"dependencies": {
 		"@winbit32/command-bus": "^0.0.1",
+		"@winbit32/cosign-core": "^0.0.1",
 		"@winbit32/desktop": "^0.0.1",
 		"@winbit32/sectools-core": "^0.0.1",
 		"react": "^18.3.1",

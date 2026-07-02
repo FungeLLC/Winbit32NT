@@ -9,6 +9,7 @@
 	},
 	"references": [
 		{ "path": "../../packages/command-bus" },
+		{ "path": "../../packages/cosign-core" },
 		{ "path": "../../packages/sectools-core" }
 	],
 	"include": ["src/**/*"],

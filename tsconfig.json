@@ -3,6 +3,7 @@
 	"references": [
 		{ "path": "packages/command-bus" },
 		{ "path": "packages/sectools-core" },
+		{ "path": "packages/cosign-core" },
 		{ "path": "packages/desktop" },
 		{ "path": "apps/mcp" }
 	]

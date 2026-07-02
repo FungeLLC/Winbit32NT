@@ -14,6 +14,7 @@ export default defineConfig({
 		alias: {
 			'@winbit32/command-bus': pkg('./packages/command-bus/src/index.ts'),
 			'@winbit32/sectools-core': pkg('./packages/sectools-core/src/index.ts'),
+			'@winbit32/cosign-core': pkg('./packages/cosign-core/src/index.ts'),
 			'@winbit32/desktop': pkg('./packages/desktop/src/index.ts'),
 		},
 	},

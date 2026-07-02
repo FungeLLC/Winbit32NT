@@ -343,3 +343,125 @@ body {
 	padding: 1px 8px;
 	font-size: 11px;
 }
+
+/* ── Cosigner (Minesweeper disguise + WB32COSIGN session plane) ──── */
+/* The interior is the classic game-grey, as the original CosignerApp. */
+.cosign {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	box-sizing: border-box;
+	background: #c0c0c0;
+	font-size: 13px;
+}
+
+.cosign__lcdbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 4px 6px;
+	border: 2px inset #c0c0c0;
+	margin: 2px 4px;
+	background: #c0c0c0;
+}
+
+.cosign__toolbar {
+	display: flex;
+	gap: 4px;
+	padding: 2px 4px;
+}
+
+.cosign__toolbar .button-3d.is-active {
+	border-style: inset;
+	font-weight: 700;
+}
+
+.cosign__board {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	padding: 4px;
+	overflow: auto;
+}
+
+.cosign__won {
+	margin-top: 8px;
+	padding: 4px 12px;
+	background: #dfd;
+	border: 2px outset #c0c0c0;
+	font-weight: bold;
+	font-size: 11px;
+	text-align: center;
+}
+
+.cosign__panel {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 6px;
+	overflow: auto;
+}
+
+.cosign__label {
+	font-weight: 700;
+}
+
+.cosign__row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.cosign__field {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.cosign__key {
+	flex: 0 0 auto;
+	font-weight: 700;
+}
+
+.cosign__value {
+	font-family: 'Courier New', monospace;
+	font-size: 12px;
+	word-break: break-all;
+}
+
+.cosign__out {
+	margin: 0;
+	padding: 5px 6px;
+	font-family: 'Courier New', monospace;
+	font-size: 11px;
+	white-space: pre-wrap;
+	word-break: break-all;
+	background: #fff;
+	border: 2px inset #c0c0c0;
+}
+
+.cosign__area {
+	font-family: 'Courier New', monospace;
+	font-size: 12px;
+	padding: 4px 6px;
+	border: 2px inset #c0c0c0;
+	resize: vertical;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.cosign__hint {
+	font-size: 11px;
+	color: #333;
+}
+
+.cosign__status {
+	min-height: 16px;
+	font-size: 12px;
+}
