@@ -82,6 +82,16 @@ describe('extractCosignPayload', () => {
 		expect(extractCosignPayload(payload)).toBe(payload);
 		expect(extractCosignPayload(`# header\n${payload}`)).toBe(payload);
 	});
+
+	it('unwraps companion deep links to the bare wire payload', () => {
+		const payload = 'WB32COSIGN:1:sess:enc:https://cosign.winbit32.com';
+		expect(extractCosignPayload(`https://winbit32.com/cosign.html#${payload}`)).toBe(payload);
+		expect(extractCosignPayload(`https://winbit32.com/cosign.html?skin=purse#${payload}`))
+			.toBe(payload);
+		// Vultisig links carry their session in query params — untouched.
+		const vultisig = 'https://vultisig.com?type=SignTransaction&vault=x';
+		expect(extractCosignPayload(vultisig)).toBe(vultisig);
+	});
 });
 
 describe('matchesCosignPrefix', () => {

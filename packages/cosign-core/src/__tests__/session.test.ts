@@ -14,6 +14,7 @@ import {
 	generateCosignQR,
 	parseCosignQR,
 } from '../session.js';
+import { unwrapCosignUrl } from '../payload.js';
 
 const HEX64 = /^[0-9a-f]{64}$/;
 
@@ -79,5 +80,36 @@ describe('cosignDeepLink', () => {
 		expect(cosignDeepLink(params, 'https://example.test/app.html')).toBe(
 			`https://example.test/app.html#${generateCosignQR(params)}`,
 		);
+	});
+
+	it('carries the purse skin as a query param before the hash', () => {
+		const { qrPayload } = createCosignSession();
+		expect(cosignDeepLink(qrPayload, DEFAULT_COSIGN_APP_URL, 'purse')).toBe(
+			`${DEFAULT_COSIGN_APP_URL}?skin=purse#${qrPayload}`,
+		);
+	});
+});
+
+describe('URL-wrapped payloads (deep-link round trip)', () => {
+	it('parseCosignQR accepts the deep-link form, with or without a skin', () => {
+		const { params, qrPayload } = createCosignSession(DEFAULT_RELAY_URL);
+		expect(parseCosignQR(cosignDeepLink(qrPayload))).toEqual(params);
+		expect(parseCosignQR(cosignDeepLink(qrPayload, DEFAULT_COSIGN_APP_URL, 'purse')))
+			.toEqual(params);
+	});
+
+	it('unwrapCosignUrl recovers the bare payload and handles URI encoding', () => {
+		const { qrPayload } = createCosignSession();
+		expect(unwrapCosignUrl(`${DEFAULT_COSIGN_APP_URL}#${qrPayload}`)).toBe(qrPayload);
+		expect(unwrapCosignUrl(`${DEFAULT_COSIGN_APP_URL}#${encodeURIComponent(qrPayload)}`))
+			.toBe(qrPayload);
+		expect(unwrapCosignUrl(qrPayload)).toBe(qrPayload);
+	});
+
+	it('leaves non-WB32COSIGN URLs untouched', () => {
+		const vultisig = 'https://vultisig.com?type=SignTransaction&vault=x';
+		expect(unwrapCosignUrl(vultisig)).toBe(vultisig);
+		expect(parseCosignQR(vultisig)).toBeNull();
+		expect(parseCosignQR('https://example.com/#unrelated')).toBeNull();
 	});
 });

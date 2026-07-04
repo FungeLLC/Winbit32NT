@@ -16,6 +16,7 @@
  */
 
 import { bytesToHex } from './bytes.js';
+import { unwrapCosignUrl } from './payload.js';
 
 /** The public WB32 cosign relay (ICE signalling + message queue). */
 export const DEFAULT_RELAY_URL = 'https://cosign.winbit32.com';
@@ -42,11 +43,13 @@ export const generateCosignQR = (params: CosignSessionParams): string => {
 };
 
 /**
- * Parse a `WB32COSIGN:` QR payload back to session params. Returns `null`
- * for anything else (standard Vultisig SignTransaction URLs are a different
- * family and are deliberately not matched here).
+ * Parse a `WB32COSIGN:` QR payload — bare or URL-wrapped (deep link, see
+ * `unwrapCosignUrl` in payload.ts) — back to session params. Returns
+ * `null` for anything else (standard Vultisig SignTransaction URLs are a
+ * different family and are deliberately not matched here).
  */
-export const parseCosignQR = (qr: string): CosignSessionParams | null => {
+export const parseCosignQR = (raw: string): CosignSessionParams | null => {
+	const qr = unwrapCosignUrl(raw);
 	if (!qr.startsWith(`${QR_PREFIX}:`)) return null;
 	const parts = qr.split(':');
 	if (parts.length < 4) return null;
@@ -73,15 +76,21 @@ export const createCosignSession = (
 };
 
 /**
- * The human-clickable equivalent of the QR: `<appUrl>#WB32COSIGN:…`.
+ * The human-clickable equivalent of the QR: `<appUrl>[?skin=…]#WB32COSIGN:…`.
  * The hosted cosigner consumes the hash (strictly prefix-matched) and starts
  * the join flow — this is what `make_payment`-style agent tools hand back
  * beside the raw QR payload.
+ *
+ * `skin` picks the hosted page's chrome: links minted by the Zcash Purse
+ * carry `skin: 'purse'` (pink Friendship-Locket dress); everything else
+ * omits it and gets the default Minesweeper disguise.
  */
 export const cosignDeepLink = (
 	payload: string | CosignSessionParams,
 	appUrl: string = DEFAULT_COSIGN_APP_URL,
+	skin?: string,
 ): string => {
 	const qr = typeof payload === 'string' ? payload : generateCosignQR(payload);
-	return `${appUrl}#${qr}`;
+	const query = skin ? `?skin=${encodeURIComponent(skin)}` : '';
+	return `${appUrl}${query}#${qr}`;
 };

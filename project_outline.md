@@ -30,6 +30,13 @@ This is ours.
   (BroadcastChannel / HTTP relay / manual QR chunking / WebRTC / fan-out) —
   wire-compatible with the deployed cosigner; plus the `cosign_session_create`
   / `cosign_invite_parse` commands. Keyless by design; MPC/WASM is phase 2.
+  Jul 2026: payloads may arrive URL-wrapped — the deployed initiators (Zcash
+  Purse, Vault wizards) print QRs as `…/cosign.html[?skin=purse]#WB32COSIGN:…`
+  so a phone camera opens the hosted companion page directly. `parseCosignQR`
+  / `extractCosignPayload` unwrap that form via `unwrapCosignUrl`, and
+  `cosignDeepLink` takes an optional `skin` (the `purse` skin dresses the
+  hosted page pink; the future NT-native companion keeps Minesweeper grey
+  unless the link says otherwise).
 - **`apps/mcp` — `@winbit32/nt-mcp`** (landed): the headless agent transport —
   a stdio MCP server mounting the same bus (`winbit32_*` names by default),
   verified head-to-head against the deployed `mcp.winbit32.com`.

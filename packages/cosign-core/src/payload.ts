@@ -11,6 +11,32 @@
 
 const COSIGN_PREFIX_RE = /^(WB32(?:COSIGN|DKG|MDKG|XMR):|vultisig:\/\/|https?:\/\/)/i;
 
+/** Bare WB32 wire payloads only (no URLs) — what the ceremonies parse. */
+const WB32_PAYLOAD_RE = /^WB32(?:COSIGN|DKG|MDKG|XMR):/i;
+
+/**
+ * If `raw` is a companion deep link (any http(s) URL whose fragment is a
+ * WB32 wire payload), return the bare payload; otherwise return the input
+ * untouched. The deployed purse/wizard QRs are URL-wrapped so a phone
+ * camera opens the hosted cosigner page — every intake path (camera scan,
+ * paste, `.txt` import, URL hash) must accept both forms. Non-WB32 URLs
+ * (e.g. Vultisig SignTransaction links, which carry their session in query
+ * params) pass through unchanged.
+ */
+export const unwrapCosignUrl = (raw: unknown): string => {
+	const s = typeof raw === 'string' ? raw.trim() : '';
+	if (!/^https?:\/\//i.test(s)) return s;
+	const hashAt = s.indexOf('#');
+	if (hashAt < 0) return s;
+	let fragment = s.slice(hashAt + 1);
+	try {
+		fragment = decodeURIComponent(fragment);
+	} catch {
+		// Not URI-encoded — use as-is.
+	}
+	return WB32_PAYLOAD_RE.test(fragment) ? fragment : s;
+};
+
 /** What family a cosign payload belongs to (which ceremony it starts). */
 export type CosignPayloadKind =
 	| 'wb32cosign' // Vultisig-share MPC co-sign session (DKLS/Schnorr/FROST)
@@ -44,7 +70,7 @@ export const extractCosignPayload = (raw: unknown): string | null => {
 	const s = typeof raw === 'string' ? raw.trim() : '';
 	if (!s) return null;
 	if (!s.includes('\n') && COSIGN_PREFIX_RE.test(s)) {
-		return s;
+		return unwrapCosignUrl(s);
 	}
 	const lines = s.split(/\r?\n/);
 	for (const lineRaw of lines) {
@@ -52,7 +78,7 @@ export const extractCosignPayload = (raw: unknown): string | null => {
 		if (!line) continue;
 		if (line.startsWith('#')) continue;
 		if (COSIGN_PREFIX_RE.test(line)) {
-			return line;
+			return unwrapCosignUrl(line);
 		}
 	}
 	return s;

@@ -10,6 +10,7 @@ export {
 	classifyCosignPayload,
 	extractCosignPayload,
 	matchesCosignPrefix,
+	unwrapCosignUrl,
 	type CosignPayloadKind,
 } from './payload.js';
 

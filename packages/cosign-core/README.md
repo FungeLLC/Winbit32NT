@@ -22,8 +22,8 @@ session plane is useful without them.
 
 | Area | Exports | Notes |
 | --- | --- | --- |
-| Payload | `extractCosignPayload`, `matchesCosignPrefix`, `classifyCosignPayload` | Normalises QR scans, pasted/imported bodies (`#` comment headers stripped) and deep links; classifies every WB32 family (`WB32COSIGN`/`WB32DKG`/`WB32MDKG`/`WB32XMR`/`vultisig://`/URL) |
-| Session | `createCosignSession`, `generateCosignQR`, `parseCosignQR`, `cosignDeepLink` | The `WB32COSIGN:1:<session>:<encKey>[:<relay>]` codec — the compatibility contract with the deployed cosigner |
+| Payload | `extractCosignPayload`, `matchesCosignPrefix`, `classifyCosignPayload`, `unwrapCosignUrl` | Normalises QR scans, pasted/imported bodies (`#` comment headers stripped) and deep links; URL-wrapped payloads (`…/cosign.html[?skin=…]#WB32COSIGN:…`) unwrap to the bare wire line; classifies every WB32 family (`WB32COSIGN`/`WB32DKG`/`WB32MDKG`/`WB32XMR`/`vultisig://`/URL) |
+| Session | `createCosignSession`, `generateCosignQR`, `parseCosignQR`, `cosignDeepLink` | The `WB32COSIGN:1:<session>:<encKey>[:<relay>]` codec — the compatibility contract with the deployed cosigner. `parseCosignQR` accepts bare and URL-wrapped payloads; `cosignDeepLink(payload, appUrl?, skin?)` mints the URL form (`skin: 'purse'` = the pink Friendship-Locket chrome on the hosted page, no skin = Minesweeper) |
 | Envelope | `importEncKey`, `sealControlMessage`, `openControlMessage`, `sendControlMessage`, `receiveControlMessages` | v2 wire format: `base64(AES-256-GCM(deflate-raw([tag][payload])))`, with the v1 (uncompressed JSON) fallback on open; the `mpc` tag carries raw MPC bytes to halve QR sizes |
 | Transports | `BroadcastChannelTransport`, `HttpRelayTransport`, `ManualTransport`, `WebRTCTransport`, `MultiTransport`, `createDefaultTransports` | Same-device / HTTP relay (429-aware backoff) / air-gapped QR chunking (`M:{part}:{total}:` frames) / P2P data channel / fan-out. Degrades gracefully where WebRTC is absent (Node) |
 | Commands | `createCosignCommands()` → `cosign_session_create`, `cosign_invite_parse` | The phase-1 session plane as bus commands — desktop UI actions **and** MCP tools, one handler |
