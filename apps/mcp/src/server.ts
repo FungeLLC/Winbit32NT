@@ -29,6 +29,7 @@ import {
 } from '@winbit32/command-bus';
 import { createCosignCommands } from '@winbit32/cosign-core';
 import { createPhraseHunterCommands, createSecToolsCommands } from '@winbit32/sectools-core';
+import { createWalletCommands } from '@winbit32/wallet-bridge';
 
 /** Server identity, reported during the MCP `initialize` handshake. */
 export const SERVER_NAME = 'winbit32-nt';
@@ -51,17 +52,16 @@ export interface NtMcpServerOptions {
 
 /**
  * Build the headless NT command registry: every command the NT core can run
- * without a browser. Today that is the five deployed-parity SecTools
- * commands, the NT-first Phrase Hunter, and Cosigner (session plane, .wult
- * vault load, ceremony scaffolding) from @winbit32/cosign-core; as more core
- * packages land they register here and appear as agent tools with no further
- * MCP work.
+ * without a browser. SecTools, Phrase Hunter, Cosigner (session/vault/ceremony
+ * park), and the wallet-kit scanner bridge (ZEC/XMR view-key scans, UTXOs,
+ * broadcast). As more core packages land they register here.
  */
 export const buildNtRegistry = (): CommandRegistry =>
 	createCommandRegistry()
 		.registerAll(createSecToolsCommands())
 		.registerAll(createPhraseHunterCommands())
-		.registerAll(createCosignCommands());
+		.registerAll(createCosignCommands())
+		.registerAll(createWalletCommands());
 
 /** MCP result envelope: a single JSON text block, as the deployed host emits. */
 const asContent = (value: unknown) => ({

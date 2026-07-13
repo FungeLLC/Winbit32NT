@@ -1,0 +1,43 @@
+{
+	"name": "@winbit32/wallet-bridge",
+	"version": "0.0.1",
+	"description": "Winbit32NT bridge: map @winbit32/wallet-kit MCP tool descriptors onto the NT command bus so scanner/UTXO/broadcast tools are the same handlers for desktop UI and nt-mcp agents.",
+	"license": "MIT",
+	"author": "Winbit32",
+	"homepage": "https://winbit32.com",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/FungeLLC/Winbit32NT.git",
+		"directory": "packages/wallet-bridge"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=18"
+	},
+	"dependencies": {
+		"@winbit32/wallet-kit": "^0.2.0"
+	},
+	"peerDependencies": {
+		"@winbit32/command-bus": "^0.0.1"
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"clean": "rm -rf dist"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

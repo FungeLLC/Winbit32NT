@@ -4,6 +4,7 @@
 		{ "path": "packages/command-bus" },
 		{ "path": "packages/sectools-core" },
 		{ "path": "packages/cosign-core" },
+		{ "path": "packages/wallet-bridge" },
 		{ "path": "packages/desktop" },
 		{ "path": "apps/mcp" }
 	]

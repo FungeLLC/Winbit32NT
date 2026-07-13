@@ -43,6 +43,7 @@ packages/
   command-bus/   @winbit32/command-bus — the command kernel (this is the core)
   sectools-core/ @winbit32/sectools-core — keyless BIP-39 + Shamir commands
   cosign-core/   @winbit32/cosign-core — the Cosigner protocol core (sessions, envelope, transports)
+  wallet-bridge/ @winbit32/wallet-bridge — wallet-kit scanner tools on the NT bus
   desktop/       @winbit32/desktop — the window system + retro chrome
 apps/
   demo/          @winbit32/demo — runnable desktop with the classic + SecTools apps
@@ -110,7 +111,11 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   mounted). **Wire-compatible** with the deployed cosigner at
   `winbit32.com/cosign` for the session plane. Platform primitives only for
   crypto/transports (WebCrypto, CompressionStream, fetch). **Does not yet
-  complete a co-sign** — WASM rounds are next.
+  complete a co-sign** — WASM rounds are the next Cosigner milestone.
+- `@winbit32/wallet-bridge` — thin adapter: `@winbit32/wallet-kit`'s
+  `createWalletKitToolDescriptors` → NT `CommandDescriptor`s (`zec_*` /
+  `xmr_*` scan/UTXO/broadcast). ROADMAP early high-value wallet ops on the
+  same bus as SecTools/Cosigner; registered in `buildNtRegistry`.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
   Paintbrush**) plus a **Security** program group (**Security Tools**, the
   **Phrase Hunter** and the **Cosigner**), launched from a **Program Manager**
@@ -130,15 +135,15 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   Default tool names match the deployed server (`winbit32_phrase_*`,
   `winbit32_shamir_*`) and were verified **head-to-head against
   `mcp.winbit32.com`**: shares split locally reconstruct on the live server.
-  Also serves `winbit32_cosign_session_create` / `_invite_parse` /
-  `_vault_load` / `_vault_status` / `_sign_start` / `_sign_status` /
-  `_sign_abort`. `npm run mcp`. The repo ships a **`.cursor/mcp.json`**
-  pointing at the built server, and every window's **AI panel** links the
-  setup guide and shows a copyable `mcp.json` example.
+  Also serves `winbit32_cosign_*` and the wallet-kit bridge
+  (`winbit32_zec_*` / `winbit32_xmr_*`). `npm run mcp`. The repo ships a
+  **`.cursor/mcp.json`** pointing at the built server, and every window's
+  **AI panel** links the setup guide and shows a copyable `mcp.json` example.
 
-Next: mount wallet-kit Orchard FROST / DKLS WASM so Cosigner ceremonies leave
-`pending_wasm`, then a thin wallet-kit bus bridge (balances/scans). The
-migration plan and sequencing live in the original repo's
+Next Cosigner milestone: mount wallet-kit Orchard FROST / DKLS WASM so
+ceremonies leave `pending_wasm` (QR camera scan in the demo is companion UI).
+Wallet observe tools are already on the bus via `@winbit32/wallet-bridge`.
+The migration plan and sequencing live in the original repo's
 [ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
 
 ## Licence

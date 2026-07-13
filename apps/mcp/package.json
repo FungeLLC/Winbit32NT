@@ -27,7 +27,8 @@
 		"@modelcontextprotocol/sdk": "^1.29.0",
 		"@winbit32/command-bus": "^0.0.1",
 		"@winbit32/cosign-core": "^0.0.1",
-		"@winbit32/sectools-core": "^0.0.1"
+		"@winbit32/sectools-core": "^0.0.1",
+		"@winbit32/wallet-bridge": "^0.0.1"
 	},
 	"devDependencies": {
 		"@types/node": "^22.20.0",

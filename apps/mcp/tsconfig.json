@@ -10,7 +10,8 @@
 	"references": [
 		{ "path": "../../packages/command-bus" },
 		{ "path": "../../packages/cosign-core" },
-		{ "path": "../../packages/sectools-core" }
+		{ "path": "../../packages/sectools-core" },
+		{ "path": "../../packages/wallet-bridge" }
 	],
 	"include": ["src/**/*"],
 	"exclude": ["src/**/__tests__/**", "dist"]

@@ -21,6 +21,18 @@ const DEPLOYED_TOOL_NAMES = [
 	'winbit32_shamir_combine',
 ];
 
+/** Wallet-kit scanner tools (view-key observe + broadcast hex). */
+const WALLET_TOOL_NAMES = [
+	'winbit32_zec_scan_start',
+	'winbit32_zec_scan_status',
+	'winbit32_zec_scan_cancel',
+	'winbit32_zec_utxos',
+	'winbit32_zec_broadcast',
+	'winbit32_xmr_scan_start',
+	'winbit32_xmr_scan_status',
+	'winbit32_xmr_scan_cancel',
+];
+
 /** The full headless surface = deployed parity + NT-first additions. */
 const NT_TOOL_NAMES = [
 	...DEPLOYED_TOOL_NAMES,
@@ -32,6 +44,7 @@ const NT_TOOL_NAMES = [
 	'winbit32_cosign_sign_start',
 	'winbit32_cosign_sign_status',
 	'winbit32_cosign_sign_abort',
+	...WALLET_TOOL_NAMES,
 ];
 
 /** Boot a linked client+server pair; callers get the connected client. */
@@ -59,7 +72,7 @@ describe('nt-mcp — initialize + tools/list', () => {
 		const names = tools.map((tool) => tool.name);
 		// The deployed-parity family is present name-for-name…
 		expect(names).toEqual(expect.arrayContaining(DEPLOYED_TOOL_NAMES));
-		// …plus the NT-first Phrase Hunter, and nothing else.
+		// …plus Phrase Hunter, Cosigner, and the wallet-kit bridge.
 		expect(names.sort()).toEqual([...NT_TOOL_NAMES].sort());
 	});
 
@@ -206,6 +219,14 @@ describe('nt-mcp — registry contents', () => {
 			'phrase_validate',
 			'shamir_combine',
 			'shamir_split',
+			'xmr_scan_cancel',
+			'xmr_scan_start',
+			'xmr_scan_status',
+			'zec_broadcast',
+			'zec_scan_cancel',
+			'zec_scan_start',
+			'zec_scan_status',
+			'zec_utxos',
 		]);
 	});
 });

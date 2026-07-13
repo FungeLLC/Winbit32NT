@@ -45,18 +45,19 @@ printf '%s\n' \
 ## Tool surface
 
 `buildNtRegistry()` registers every command the NT core can run headless —
-today the five `@winbit32/sectools-core` SecTools commands (BIP-39 phrase
-hygiene + Shamir secret sharing) plus the NT-first **Phrase Hunter**; all
-local, keyless, offline. Tool names take the `winbit32_` prefix by default
-(override with `NT_MCP_TOOL_PREFIX`). The SecTools five are name-for-name the
-deployed `mcp.winbit32.com` utility family:
+SecTools (BIP-39 + Shamir), Phrase Hunter, Cosigner session/vault/ceremony
+park, and the **wallet-kit bridge** (ZEC/XMR view-key scans, UTXOs,
+broadcast). All observe tools are local-or-scanner; Cosigner still parks
+signing at `pending_wasm` until WASM mounts. Tool names take the `winbit32_`
+prefix by default (override with `NT_MCP_TOOL_PREFIX`). The SecTools five are
+name-for-name the deployed `mcp.winbit32.com` utility family:
 
 `winbit32_phrase_validate` · `winbit32_phrase_complete` ·
 `winbit32_phrase_generate` · `winbit32_shamir_split` ·
 `winbit32_shamir_combine`
 
-…plus `winbit32_phrase_hunt_missing` (recover a phrase missing one word —
-NT-first, not yet on the hosted server).
+…plus `winbit32_phrase_hunt_missing`, `winbit32_cosign_*`, and
+`winbit32_zec_*` / `winbit32_xmr_*` (from `@winbit32/wallet-bridge`).
 
 **Verified head-to-head (Jun 2026):** shares split by this server were
 reconstructed by the deployed `winbit32_shamir_combine` at
@@ -76,9 +77,8 @@ one deliberate shape difference: the deployed `shamir_combine` takes
 - `main.ts` — connects it to `StdioServerTransport`. Logs go to stderr;
   stdout is the protocol channel.
 
-As more core packages land (cosigner-core, phrase-hunter-core, …) they
-register in `buildNtRegistry` and appear as agent tools with no further MCP
-work — that is the point.
+As more core packages land they register in `buildNtRegistry` and appear as
+agent tools with no further MCP work — that is the point.
 
 ## Tests
 

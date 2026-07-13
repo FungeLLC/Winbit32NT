@@ -38,6 +38,12 @@ This is ours.
   `cosignDeepLink` takes an optional `skin` (the `purse` skin dresses the
   hosted page pink; the future NT-native companion keeps Minesweeper grey
   unless the link says otherwise).
+- **`@winbit32/wallet-bridge`** (landed): maps `@winbit32/wallet-kit`
+  `createWalletKitToolDescriptors` onto the NT bus (`zec_*` / `xmr_*`
+  scan/UTXO/broadcast). ROADMAP early high-value wallet ops; registered in
+  `buildNtRegistry` so nt-mcp serves them as `winbit32_zec_*` /
+  `winbit32_xmr_*`. Observe-only (view-key / signed-hex broadcast) — no
+  fund movement without a pre-signed tx.
 - **`apps/mcp` — `@winbit32/nt-mcp`** (landed): the headless agent transport —
   a stdio MCP server mounting the same bus (`winbit32_*` names by default),
   verified head-to-head against the deployed `mcp.winbit32.com`.
@@ -407,9 +413,10 @@ the AI panel foots with the MCP setup link + copyable `mcp.json` example.
    the original: Accessories open + Security as a minimised `▦` icon, groups
    declared as `params.groups` on the manifest node).
    Remaining: drag-between-groups.
-5. **Wallet-kit bus bridge** — after Cosigner can actually co-sign, wrap kit
-   scanner/balance tools as `CommandDescriptor`s and grow `nt-mcp` beyond
-   the current Cosigner/SecTools surface.
+5. **Wallet-kit bus bridge** — **done** (`@winbit32/wallet-bridge`): kit
+   scanner/UTXO/broadcast tools as `CommandDescriptor`s on `nt-mcp`. Next
+   wallet growth is payments accept/make once custody + Cosigner WASM can
+   complete a spend.
 
 ## Port notes from OG (do NOT copy as-is)
 
