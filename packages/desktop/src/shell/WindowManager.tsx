@@ -424,18 +424,24 @@ const WindowFrame = ({
 		>
 			<div className="window-frame" style={{ width: size.width, height: size.height }}>
 				{body}
-				{CORNERS.map(({ corner, className }) => (
-					<div
-						key={corner}
-						className={className}
-						aria-hidden
-						onPointerDown={startResize(corner)}
-						onPointerMove={onResize}
-						onPointerUp={endResize}
-						onPointerCancel={endResize}
-					/>
-				))}
 			</div>
+			{/* Corner grips anchor to .window-border's padding box (as the original,
+			    where nothing between .window-border and the handles was positioned):
+			    at -1px their outer edges sit ON the border's black line — invisible —
+			    leaving only the classic short stubs crossing the grey frame ring
+			    29px from each corner. Mounting them inside .window-frame instead
+			    shifts them 2px inward and paints black L-lines in the ring. */}
+			{CORNERS.map(({ corner, className }) => (
+				<div
+					key={corner}
+					className={className}
+					aria-hidden
+					onPointerDown={startResize(corner)}
+					onPointerMove={onResize}
+					onPointerUp={endResize}
+					onPointerCancel={endResize}
+				/>
+			))}
 		</div>
 	);
 };

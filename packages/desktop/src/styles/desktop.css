@@ -125,6 +125,11 @@
 
 .window-frame {
 	position: relative;
+	/* Stack above sibling .handle grips on .window-border (same pattern as
+	   .dialog-box { z-index: 1000 } vs decorative dialog handles). Without
+	   this the 29×29 bordered boxes paint on top of the client as full
+	   L-shapes / white squares. */
+	z-index: 1;
 	display: flex;
 	box-sizing: border-box;
 }
@@ -134,11 +139,9 @@
 	height: 100%;
 	width: 100%;
 	position: relative;
-	/* Sit ABOVE the sibling resize handles so the window covers the bulk of
-	   each 29×29 corner box and only its outer 1px edge pokes into the border
-	   as the classic "little black line" grip (the original gave .window a
-	   very high z-index for the same effect). Without this the handles paint
-	   on top as full white squares. */
+	/* Redundant once .window-frame stacks above handles, but kept so a
+	   future DOM reshuffle that co-parents .window and .handle still works
+	   (original win3.css gave .window a huge z-index for the same effect). */
 	z-index: 1;
 	border: 1px solid #000;
 	display: flex;

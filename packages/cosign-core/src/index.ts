@@ -1,9 +1,10 @@
 /**
- * @fileoverview Public surface of @winbit32/cosign-core — the keyless
- * protocol core of the Winbit32 Cosigner: session invitations, the encrypted
- * message envelope, the pluggable transports, and the phase-1 command-bus
- * commands. Wire-compatible with the deployed cosigner at
+ * @fileoverview Public surface of @winbit32/cosign-core — the protocol core of
+ * the Winbit32 Cosigner: session invitations, the encrypted message envelope,
+ * pluggable transports, `.wult` vault-share load, ceremony scaffolding, and
+ * the command-bus commands. Wire-compatible with the deployed cosigner at
  * winbit32.com/cosign. React-free and headless-capable (Node ≥ 18).
+ * Full Orchard FROST / DKLS WASM rounds land when wallet-kit is mounted.
  */
 
 export {
@@ -58,3 +59,26 @@ export {
 } from './transports.js';
 
 export { COSIGN_APP, createCosignCommands, type CosignInviteInfo } from './commands.js';
+
+export {
+	isWrappedVault,
+	summariseVaultShare,
+	unwrapVaultShare,
+	VAULT_V2_TYPE,
+	type CrossChainIdentity,
+	type LoadedVaultShare,
+	type OrchardFrostBundle,
+	type VaultShareSummary,
+} from './vaultShare.js';
+
+export {
+	abortCeremony,
+	ceremonyStatus,
+	clearVaultSlot,
+	loadVaultIntoSlot,
+	startCeremony,
+	vaultStatus,
+	type CeremonyRecord,
+	type CeremonyStatus,
+} from './ceremony.js';
+

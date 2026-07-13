@@ -27,6 +27,11 @@ const NT_TOOL_NAMES = [
 	'winbit32_phrase_hunt_missing',
 	'winbit32_cosign_session_create',
 	'winbit32_cosign_invite_parse',
+	'winbit32_cosign_vault_load',
+	'winbit32_cosign_vault_status',
+	'winbit32_cosign_sign_start',
+	'winbit32_cosign_sign_status',
+	'winbit32_cosign_sign_abort',
 ];
 
 /** Boot a linked client+server pair; callers get the connected client. */
@@ -190,6 +195,11 @@ describe('nt-mcp — registry contents', () => {
 		expect(registry.list().map((command) => command.name).sort()).toEqual([
 			'cosign_invite_parse',
 			'cosign_session_create',
+			'cosign_sign_abort',
+			'cosign_sign_start',
+			'cosign_sign_status',
+			'cosign_vault_load',
+			'cosign_vault_status',
 			'phrase_complete',
 			'phrase_generate',
 			'phrase_hunt_missing',

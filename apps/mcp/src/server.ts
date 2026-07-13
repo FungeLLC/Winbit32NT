@@ -52,9 +52,10 @@ export interface NtMcpServerOptions {
 /**
  * Build the headless NT command registry: every command the NT core can run
  * without a browser. Today that is the five deployed-parity SecTools
- * commands, the NT-first Phrase Hunter, and the Cosigner session plane
- * (@winbit32/cosign-core phase 1); as more core packages land they register
- * here and appear as agent tools with no further MCP work.
+ * commands, the NT-first Phrase Hunter, and Cosigner (session plane, .wult
+ * vault load, ceremony scaffolding) from @winbit32/cosign-core; as more core
+ * packages land they register here and appear as agent tools with no further
+ * MCP work.
  */
 export const buildNtRegistry = (): CommandRegistry =>
 	createCommandRegistry()

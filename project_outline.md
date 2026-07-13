@@ -24,12 +24,13 @@ This is ours.
 - **`@winbit32/sectools-core`** (landed): the first crypto-adjacent module —
   local, keyless BIP-39 phrase hygiene + Shamir secret sharing as pure functions
   and five command descriptors mirroring the live `winbit32_*` MCP tools.
-- **`@winbit32/cosign-core`** (landed, phase 1): the Cosigner protocol core —
+- **`@winbit32/cosign-core`** (landed): the Cosigner protocol core —
   WB32COSIGN session codec, payload classification, the AES-GCM + deflate
-  message envelope (v1 fallback preserved) and the pluggable transports
-  (BroadcastChannel / HTTP relay / manual QR chunking / WebRTC / fan-out) —
-  wire-compatible with the deployed cosigner; plus the `cosign_session_create`
-  / `cosign_invite_parse` commands. Keyless by design; MPC/WASM is phase 2.
+  message envelope (v1 fallback preserved), pluggable transports, **`.wult`
+  vault-share unwrap** (wallet-kit-compatible), and **ceremony scaffolding**
+  (`pending_wasm` until Orchard FROST / DKLS WASM is mounted). Commands:
+  `cosign_session_create`, `cosign_invite_parse`, `cosign_vault_load`,
+  `cosign_vault_status`, `cosign_sign_start` / `_status` / `_abort`.
   Jul 2026: payloads may arrive URL-wrapped — the deployed initiators (Zcash
   Purse, Vault wizards) print QRs as `…/cosign.html[?skin=purse]#WB32COSIGN:…`
   so a phone camera opens the hosted companion page directly. `parseCosignQR`
@@ -120,13 +121,17 @@ layers (each its own commit, all tested):
    mouse (the AI-panel open state is lifted to the WindowManager for this).
    Frames **drag by the title text** and **resize from all four corners**, the
    grips showing the original's **little black corner marks** (the 29×29 outlined
-   `.handle`s, stacked *under* `.window` — z-index 1, the original gave it a
-   huge one — so only the outer 1px edges peek into the border as the grip
-   lines; pointer capture is try/catch-guarded because fast double-clicks can
-   dispatch pointerdown after the pointer is gone, which threw NotFoundError);
+   `.handle`s are siblings of `.window-frame` under `.window-border`;
+   **`.window-frame { z-index: 1 }`** stacks the whole frame above the handles —
+   same idea as `.dialog-box { z-index: 1000 }` vs decorative dialog corners —
+   so only the outer 1px edges peek into the grey ring as grip stubs; pointer
+   capture is try/catch-guarded because fast double-clicks can dispatch
+   pointerdown after the pointer is gone, which threw NotFoundError);
    the title-bar buttons are 26px (content-box) so they fill the bar
    as the original's do; `auto` placement cascades 5px per window as the original
-   did. **Deep-linking**: the desktop manager (`openFromHash`, default on for
+   did. DOM shape:
+   `.window-border > (.window-frame > .window + …, .handle×4)`. **Chrome is
+   frozen** after this stacking fix — no further theme reinterpretation. **Deep-linking**: the desktop manager (`openFromHash`, default on for
    `name === 'desktop'`) opens the program named by `location.hash` on mount
    (StrictMode-guarded by ref, like default programs) and on `hashchange`;
    hash slugs carry **no `.exe`** (`programHashSlug`: `#phunter` ↔
@@ -186,16 +191,14 @@ was) plus the first keyless-crypto apps, **SecTools** and **Phrase Hunter**:
   one synchronous call. Verified in the browser: an 11-word stem → 1,529 valid
   completions from 24,576 tries (12 × 2048); the AI button lists
   `phrase_hunt_missing`; the same command runs headless over MCP.
-- **Cosigner** (`cosign.exe`) — the third Security-group app and the first
-  slice of the flagship port: phase 1 of the WINBIT32 MPC Cosigner. Keeps the
-  original's **Minesweeper disguise** (the help text hides *behind* the cell
-  buttons and is exposed by flood reveals; LCD mines/timer counters; smiley;
-  first-click mercy) — the game logic is a pure, tested module. The working
-  surface is the WB32COSIGN **session plane** through the bus: **Session…**
-  runs `cosign_session_create` (QR payload + deep link, copy buttons);
-  **Parse…** runs `cosign_invite_parse` (family, session id, relay, key
-  presence — deep links unwrapped). QR *rendering* and the MPC rounds arrive
-  with phase 2.
+- **Cosigner** (`cosign.exe`) — Security-group flagship. Layout matches OG:
+  Game/Help menu, LCD + smiley, Minesweeper board **measured to fill** the
+  window (no persisted 9×9 fallback). **Smiley = Load Vault** (file picker →
+  `cosign_vault_load`), never New Game. Game menu: New, Load Vault…, Session…,
+  Parse Invitation…. Session/Parse are menu-only (no toolbar). Vault load
+  unwraps `.wult`; ceremony start parks at `pending_wasm` until wallet-kit
+  WASM is mounted — **this app cannot complete a co-sign yet**. QR camera
+  scan and full MPC rounds are the remaining ceremony work.
 - **Program Manager** — the shell/launcher (`progman.exe`): a classic menu bar
   (File / Help) over a **nested `WindowManager`** (the MDI workspace). Programs
   live in group *sub-windows* declared on the manifest node as `params.groups` —
@@ -208,7 +211,9 @@ was) plus the first keyless-crypto apps, **SecTools** and **Phrase Hunter**:
   group. "About" opens the classic **`DialogBox`** (navy frame, OK). Program
   Manager opens by default at the original's 5,5, is `unCloseable` and
   `invisibleToHash`. **There are no desktop icons** — every app launches from
-  here, the way the original did.
+  here, the way the original did. Classic toy commands (`notepad_stats`,
+  `clock_now`, `calc_evaluate`, `paint_random_colour`) are
+  `agentExposed: false` so the AI panel matches ROADMAP tool priorities.
 
 The whole manifest is registered with one `registerManifestCommands` call, so
 every app's commands are simultaneously GUI buttons and MCP tools. Verified
@@ -384,15 +389,17 @@ the AI panel foots with the MCP setup link + copyable `mcp.json` example.
    `winbit32_shamir_combine`). 10 protocol tests drive the real server with
    the real MCP `Client` over `InMemoryTransport`.
 2. **First app ports** — the **Phrase Hunter is done** (`phunter.exe` +
-   `phrase_hunt_missing`, headless over MCP). **Cosigner phase 1 is done**:
-   `@winbit32/cosign-core` (payload / session codec / envelope / transports,
-   wire-compatible with the deployed cosigner, 51 tests) + the `cosign.exe`
-   demo app (Minesweeper disguise, Session…/Parse… panels) + the two commands
-   served over NT-MCP (`winbit32_cosign_session_create` / `_invite_parse`,
-   verified over raw stdio and in-browser). **Cosigner phase 2 is next**:
-   vault-share loading and the MPC rounds (DKLS/Schnorr/FROST WASM) behind a
-   provider seam, plus QR rendering/scanning in the demo app. (Live-window
-   agent control was dropped by design — headless first; see decisions log.)
+   `phrase_hunt_missing`, headless over MCP). **Cosigner session plane +
+   vault load + ceremony scaffolding are done**: `@winbit32/cosign-core`
+   (payload / session / envelope / transports / `.wult` unwrap /
+   `pending_wasm` ceremony slots) + `cosign.exe` (board fills window, smiley
+   = Load Vault, Game menu Session/Parse) + NT-MCP tools
+   `winbit32_cosign_*`. **Next Cosigner work**: mount wallet-kit Orchard
+   FROST / DKLS WASM so `cosign_sign_start` leaves `pending_wasm`, plus QR
+   camera scan in the demo. (Live-window agent control was dropped by design —
+   headless first; see decisions log.)
+   Do **not** invent further window chrome after the `.window-frame` z-index
+   stacking fix.
 3. **Theme polish** — ship the CSS to `dist` at build time (a copy step) so
    published consumers get `@winbit32/desktop/desktop.css` without `src`.
 4. **Program Manager (more groups)** — the nested MDI, minimise-to-group-icon,
@@ -400,6 +407,9 @@ the AI panel foots with the MCP setup link + copyable `mcp.json` example.
    the original: Accessories open + Security as a minimised `▦` icon, groups
    declared as `params.groups` on the manifest node).
    Remaining: drag-between-groups.
+5. **Wallet-kit bus bridge** — after Cosigner can actually co-sign, wrap kit
+   scanner/balance tools as `CommandDescriptor`s and grow `nt-mcp` beyond
+   the current Cosigner/SecTools surface.
 
 ## Port notes from OG (do NOT copy as-is)
 

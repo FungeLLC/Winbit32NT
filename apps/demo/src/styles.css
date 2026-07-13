@@ -345,14 +345,18 @@ body {
 }
 
 /* ── Cosigner (Minesweeper disguise + WB32COSIGN session plane) ──── */
-/* The interior is the classic game-grey, as the original CosignerApp. */
+/* Laid out exactly as the original CosignerApp: Game/Help menu bar, the
+   inset LCD strip, then a sunken game area the board fills. */
 .cosign {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
+	min-height: 0;
+	overflow: hidden;
 	box-sizing: border-box;
 	background: #c0c0c0;
-	font-size: 13px;
+	font-family: 'MS Sans Serif', 'Segoe UI', Tahoma, sans-serif;
+	font-size: 12px;
 }
 
 .cosign__lcdbar {
@@ -365,26 +369,25 @@ body {
 	background: #c0c0c0;
 }
 
-.cosign__toolbar {
-	display: flex;
-	gap: 4px;
-	padding: 2px 4px;
-}
-
-.cosign__toolbar .button-3d.is-active {
-	border-style: inset;
-	font-weight: 700;
-}
-
-.cosign__board {
+/* The main area (original inline style): a 3px sunken frame filling the
+   window; the measured board sits centred so it reads as wall-to-wall. */
+.cosign__game {
 	flex: 1;
 	min-height: 0;
+	margin: 0 4px 4px;
+	border: 3px inset #c0c0c0;
+	background: #c0c0c0;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: flex-start;
-	padding: 4px;
+	justify-content: center;
 	overflow: auto;
+}
+
+/* The co-sign surface replaces the board inside the same frame. */
+.cosign__game.is-cosign {
+	justify-content: flex-start;
+	overflow: hidden;
 }
 
 .cosign__won {
@@ -399,6 +402,8 @@ body {
 
 .cosign__panel {
 	flex: 1;
+	width: 100%;
+	box-sizing: border-box;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;

@@ -100,17 +100,17 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   `phrase_generate`, `shamir_split`, `shamir_combine`) that mirror the live
   `winbit32_*` MCP tools. Same `shamirs-secret-sharing` library as the deployed
   server (byte-compatible shares); pure/browser-safe, no polyfills.
-- `@winbit32/cosign-core` — **phase 1 of the Cosigner port**: the keyless
-  protocol core of the browser-to-browser MPC cosigner. The
+- `@winbit32/cosign-core` — Cosigner protocol core: the
   `WB32COSIGN:1:<session>:<key>[:relay]` QR/deep-link codec, payload
   classification for every WB32 family, the AES-256-GCM + deflate message
-  envelope (v2 wire format with v1 fallback), and the pluggable transports
-  (BroadcastChannel / HTTP relay with 429 backoff / air-gapped manual QR
-  chunking / WebRTC / fan-out) — **wire-compatible with the deployed cosigner**
-  at `winbit32.com/cosign`. Ships `cosign_session_create` and
-  `cosign_invite_parse` as bus commands. Platform primitives only (WebCrypto,
-  CompressionStream, fetch) — runs in the browser and headless Node ≥ 18. The
-  MPC rounds (DKLS/Schnorr/FROST WASM) and vault shares are the next phase.
+  envelope (v2 wire format with v1 fallback), pluggable transports
+  (BroadcastChannel / HTTP relay / manual QR / WebRTC / fan-out), **`.wult`
+  vault-share unwrap** (wallet-kit-compatible), and **ceremony scaffolding**
+  (`cosign_sign_*` parks at `pending_wasm` until Orchard FROST / DKLS WASM is
+  mounted). **Wire-compatible** with the deployed cosigner at
+  `winbit32.com/cosign` for the session plane. Platform primitives only for
+  crypto/transports (WebCrypto, CompressionStream, fetch). **Does not yet
+  complete a co-sign** — WASM rounds are next.
 - `apps/demo` — the classic desktop shake-down (**Notepad, Clock, Calculator,
   Paintbrush**) plus a **Security** program group (**Security Tools**, the
   **Phrase Hunter** and the **Cosigner**), launched from a **Program Manager**
@@ -120,24 +120,25 @@ The **command bus**, the **`@winbit32/desktop` window system** and a
   Calculator grid, Courier Clock, plain Notepad). SecTools' Generate/Validate
   and Shamir Split/Combine buttons — and the Phrase Hunter's missing-word
   search — run the very commands their title-bar **AI** button lists, proving
-  the GUI↔command-bus↔MCP loop with real crypto. The **Cosigner** keeps the
-  original's Minesweeper disguise (help text hides behind the cells) and
-  drives the session plane through the bus: **Session…** mints an invitation
-  (QR payload + deep link), **Parse…** classifies one. `npm run dev`.
+  the GUI↔command-bus↔MCP loop with real crypto. Classic toy commands are
+  `agentExposed: false`. The **Cosigner** matches OG layout (board fills the
+  window; **smiley = Load Vault**; Session/Parse in the Game menu) and drives
+  session + vault + ceremony park through the bus. `npm run dev`.
 - `apps/mcp` — the **headless NT-MCP entry**: a stdio MCP server that mounts
   the same bus for agents (`tools/list` served from the bus's own JSON-Schema
   generator, `tools/call` through the self-validating descriptor handlers).
   Default tool names match the deployed server (`winbit32_phrase_*`,
   `winbit32_shamir_*`) and were verified **head-to-head against
   `mcp.winbit32.com`**: shares split locally reconstruct on the live server.
-  Now also serves `winbit32_cosign_session_create` /
-  `winbit32_cosign_invite_parse`. `npm run mcp`. The repo ships a
-  **`.cursor/mcp.json`** pointing at the built server, and every window's
-  **AI panel** links the setup guide and shows a copyable `mcp.json` example.
+  Also serves `winbit32_cosign_session_create` / `_invite_parse` /
+  `_vault_load` / `_vault_status` / `_sign_start` / `_sign_status` /
+  `_sign_abort`. `npm run mcp`. The repo ships a **`.cursor/mcp.json`**
+  pointing at the built server, and every window's **AI panel** links the
+  setup guide and shows a copyable `mcp.json` example.
 
-Next: the Cosigner phase 2 (vault-share loading + the WASM MPC rounds behind
-a provider seam), then more crypto app ports. The migration plan and
-sequencing live in the original repo's
+Next: mount wallet-kit Orchard FROST / DKLS WASM so Cosigner ceremonies leave
+`pending_wasm`, then a thin wallet-kit bus bridge (balances/scans). The
+migration plan and sequencing live in the original repo's
 [ROADMAP.md](https://github.com/FungeLLC/WINBIT32/blob/master/ROADMAP.md).
 
 ## Licence

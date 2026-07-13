@@ -15,16 +15,22 @@ import { DEFAULT_COSIGN_APP_URL, DEFAULT_RELAY_URL, parseCosignQR } from '../ses
 const registry = () => createCommandRegistry().registerAll(createCosignCommands());
 
 describe('createCosignCommands', () => {
-	it('exposes the phase-1 session-plane commands, all keyless (custody none)', () => {
+	it('exposes session, vault and ceremony commands', () => {
 		const commands = createCosignCommands();
 		expect(commands.map((c) => c.name).sort()).toEqual([
 			'cosign_invite_parse',
 			'cosign_session_create',
+			'cosign_sign_abort',
+			'cosign_sign_start',
+			'cosign_sign_status',
+			'cosign_vault_load',
+			'cosign_vault_status',
 		]);
 		for (const command of commands) {
 			expect(command.app).toBe(COSIGN_APP);
-			expect(command.custody).toBe('none');
 		}
+		expect(commands.find((c) => c.name === 'cosign_session_create')?.custody).toBe('none');
+		expect(commands.find((c) => c.name === 'cosign_vault_load')?.custody).toBe('cosign');
 	});
 
 	it('projects cleanly to MCP tool descriptors', () => {
@@ -32,6 +38,11 @@ describe('createCosignCommands', () => {
 		expect(tools.map((t) => t.name).sort()).toEqual([
 			'cosign_invite_parse',
 			'cosign_session_create',
+			'cosign_sign_abort',
+			'cosign_sign_start',
+			'cosign_sign_status',
+			'cosign_vault_load',
+			'cosign_vault_status',
 		]);
 	});
 });

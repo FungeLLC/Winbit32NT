@@ -1,18 +1,23 @@
 /**
- * @fileoverview Cosigner command descriptors — the keyless session-plane
- * commands, registered on any command-bus registry so the desktop UI and MCP
- * agents call the same handlers.
+ * @fileoverview Cosigner command descriptors — session plane (phase 1) plus
+ * vault load and ceremony scaffolding (phase 2). Registered on any
+ * command-bus registry so the desktop UI and MCP agents call the same
+ * handlers.
  *
- * Phase 1 (this file) is deliberately key-free: create a session invitation
- * and parse/classify one. The MPC rounds themselves (DKLS/Schnorr/FROST via
- * WASM) and vault-share handling are a later phase — they bring heavy
- * dependencies and real custody weight, and the session plane is useful
- * without them (agents can mint invitations, hand out deep links, and
- * recognise every WB32 payload family).
+ * Vault load unwraps WINBIT32 `.wult` shares (custody: local). Ceremony
+ * commands validate vault + invitation and park a job in `pending_wasm`
+ * until the wallet-kit Orchard FROST initiator is mounted.
  */
 
 import type { CommandDescriptor } from '@winbit32/command-bus';
 
+import {
+	abortCeremony,
+	ceremonyStatus,
+	loadVaultIntoSlot,
+	startCeremony,
+	vaultStatus,
+} from './ceremony.js';
 import { classifyCosignPayload, extractCosignPayload, type CosignPayloadKind } from './payload.js';
 import {
 	cosignDeepLink,
@@ -26,7 +31,7 @@ import {
 export const COSIGN_APP = 'cosign.exe';
 
 const SUMMARY =
-	'Create and recognise WB32COSIGN co-signing session invitations (QR payloads and deep links). Session identity only — no keys, no funds moved.';
+	'Create and recognise WB32COSIGN co-signing session invitations; load a .wult share; park a ceremony until WASM is mounted.';
 
 /** What `cosign_invite_parse` returns. */
 export interface CosignInviteInfo {
@@ -59,8 +64,8 @@ const resolvePayload = (raw: string): { kind: CosignPayloadKind; payload: string
 };
 
 /**
- * Build the Cosigner phase-1 command descriptors. A factory (not an exported
- * array) so each registry gets its own instances.
+ * Build the Cosigner command descriptors. A factory (not an exported array)
+ * so each registry gets its own instances.
  */
 export const createCosignCommands = (): CommandDescriptor[] => [
 	{
@@ -132,5 +137,114 @@ export const createCosignCommands = (): CommandDescriptor[] => [
 			}
 			return info;
 		},
+	},
+	{
+		name: 'cosign_vault_load',
+		title: 'Load a Co-signing Vault Share',
+		description:
+			'Load a WINBIT32 `.wult` (winbit32-vault-v2) co-signing share from its file body. Decrypts password-protected FROST payloads via PBKDF2+AES-GCM (same parameters as wallet-kit). Returns a vaultId and an agent-safe summary (no key material). Native Vultisig `.vult` files are rejected until the SDK lands in NT.',
+		app: COSIGN_APP,
+		custody: 'cosign',
+		summary: SUMMARY,
+		params: {
+			content: {
+				type: 'string',
+				description: 'Raw file body of a .wult share (JSON)',
+				required: true,
+			},
+			password: {
+				type: 'string',
+				description: 'Password when the share is encrypted',
+			},
+		},
+		example: {
+			args: { content: '{"type":"winbit32-vault-v2",…}' },
+			does: "returns { vaultId, summary: { hasOrchardFrost, identityHint, … } }",
+		},
+		handler: async ({ content, password }) => {
+			const body = String(content ?? '');
+			if (!body.trim()) throw new Error('content is required — pass the .wult file body.');
+			const pw = password === undefined || password === '' ? undefined : String(password);
+			return loadVaultIntoSlot(body, pw);
+		},
+	},
+	{
+		name: 'cosign_vault_status',
+		title: 'Vault Share Status',
+		description:
+			'Return an agent-safe summary of a previously loaded vault share (by vaultId, or the most recently loaded share). Never returns key material.',
+		app: COSIGN_APP,
+		custody: 'cosign',
+		summary: SUMMARY,
+		params: {
+			vaultId: {
+				type: 'string',
+				description: 'Vault slot id from cosign_vault_load. Omit for the most recently loaded share.',
+			},
+		},
+		handler: ({ vaultId }) =>
+			vaultStatus(vaultId === undefined || vaultId === '' ? undefined : String(vaultId)),
+	},
+	{
+		name: 'cosign_sign_start',
+		title: 'Start a Co-signing Ceremony',
+		description:
+			'Bind a loaded vault share to a WB32COSIGN invitation and open a ceremony job. Until Orchard FROST / DKLS WASM is mounted in NT the job parks in status pending_wasm (vault + session validated; no funds moved).',
+		app: COSIGN_APP,
+		custody: 'cosign',
+		summary: SUMMARY,
+		params: {
+			vaultId: {
+				type: 'string',
+				description: 'Vault slot id from cosign_vault_load',
+				required: true,
+			},
+			invitePayload: {
+				type: 'string',
+				description: 'WB32COSIGN:1:… invitation line (or extractable body)',
+				required: true,
+			},
+		},
+		example: {
+			args: { vaultId: 'vault_…', invitePayload: 'WB32COSIGN:1:…' },
+			does: "returns { ceremonyId, status: 'pending_wasm', session, message }",
+		},
+		handler: ({ vaultId, invitePayload }) => {
+			const extracted = extractCosignPayload(invitePayload) ?? String(invitePayload ?? '');
+			const { payload: line } = resolvePayload(extracted);
+			return startCeremony({ vaultId: String(vaultId), invitePayload: line });
+		},
+	},
+	{
+		name: 'cosign_sign_status',
+		title: 'Co-signing Ceremony Status',
+		description: 'Return the status of a ceremony started with cosign_sign_start.',
+		app: COSIGN_APP,
+		custody: 'cosign',
+		summary: SUMMARY,
+		params: {
+			ceremonyId: {
+				type: 'string',
+				description: 'Ceremony id from cosign_sign_start',
+				required: true,
+			},
+		},
+		handler: ({ ceremonyId }) => ceremonyStatus(String(ceremonyId)),
+	},
+	{
+		name: 'cosign_sign_abort',
+		title: 'Abort a Co-signing Ceremony',
+		description: 'Mark a ceremony as aborted. Safe to call on pending_wasm jobs.',
+		app: COSIGN_APP,
+		custody: 'cosign',
+		summary: SUMMARY,
+		params: {
+			ceremonyId: {
+				type: 'string',
+				description: 'Ceremony id from cosign_sign_start',
+				required: true,
+			},
+		},
+		handler: ({ ceremonyId }) => abortCeremony(String(ceremonyId)),
 	},
 ];

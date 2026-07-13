@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	boardDimsFor,
 	checkWin,
 	countFlags,
 	countMines,
@@ -74,6 +75,19 @@ describe('createGrid', () => {
 
 	it('minesFor applies the standard density', () => {
 		expect(minesFor(9, 9)).toBe(10); // round(81 * 0.12)
+	});
+});
+
+describe('boardDimsFor (the board fills the window)', () => {
+	it('floor-divides the game area by the cell size', () => {
+		// The original 400×520 Cosigner window: game area ≈ 376×406 inner.
+		expect(boardDimsFor(376, 406, 24)).toEqual({ rows: 16, cols: 15, mines: 29 });
+	});
+
+	it('clamps to the original minimums for tiny areas', () => {
+		expect(boardDimsFor(10, 10, 24)).toEqual({ rows: 6, cols: 8, mines: 6 });
+		// mines floor: max(5, round(rows*cols*0.12))
+		expect(boardDimsFor(0, 0, 24).mines).toBeGreaterThanOrEqual(5);
 	});
 });
 

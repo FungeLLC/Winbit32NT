@@ -73,6 +73,7 @@ const apps: Program[] = [
 				description: 'Count the characters, words and lines in the given text.',
 				app: 'notepad.exe',
 				custody: 'none',
+				agentExposed: false,
 				params: { text: { type: 'string', description: 'The text to measure', required: true } },
 				example: { args: { text: 'hello world' }, does: 'returns { characters: 11, words: 2, lines: 1 }' },
 				handler: ({ text }) => textStats(String(text ?? '')),
@@ -92,6 +93,7 @@ const apps: Program[] = [
 				description: 'Return the current local date and time (iso, time and date strings).',
 				app: 'clock.exe',
 				custody: 'none',
+				agentExposed: false,
 				params: {},
 				handler: () => clockNow(),
 			},
@@ -110,6 +112,7 @@ const apps: Program[] = [
 				description: 'Evaluate an arithmetic expression (+ - * / and parentheses) and return the numeric result.',
 				app: 'calc.exe',
 				custody: 'none',
+				agentExposed: false,
 				params: { expression: { type: 'string', description: 'e.g. "2 * (3 + 4)"', required: true } },
 				example: { args: { expression: '2 * (3 + 4)' }, does: 'returns 14' },
 				handler: ({ expression }) => evaluate(String(expression ?? '')),
@@ -129,6 +132,7 @@ const apps: Program[] = [
 				description: 'Return a random hex colour string, e.g. "#3fa9c2".',
 				app: 'paint.exe',
 				custody: 'none',
+				agentExposed: false,
 				params: {},
 				handler: () => randomColour(),
 			},
@@ -157,15 +161,14 @@ const apps: Program[] = [
 		commands: createPhraseHunterCommands(),
 	},
 	{
-		// The Cosigner (phase 1): the WB32COSIGN session plane from
-		// @winbit32/cosign-core — mint and parse co-signing invitations —
-		// idling behind the original's Minesweeper disguise. MPC rounds
-		// (WASM) and vault shares arrive in a later phase.
+		// Cosigner: WB32COSIGN session plane + .wult vault load + ceremony
+		// scaffolding (pending_wasm until wallet-kit Orchard FROST is mounted).
+		// Window box as the original programs registry (400×520 fits a ~15×16 board).
 		progName: 'cosign.exe',
 		title: 'Cosigner',
 		icon: '🔏',
 		component: Cosigner,
-		initialPosition: { x: 'auto', y: 'auto', width: 320, height: 480 },
+		initialPosition: { x: 'auto', y: 0, width: 400, height: 520 },
 		commands: createCosignCommands(),
 	},
 ];

@@ -71,16 +71,24 @@ export const LcdCounter = ({ value, digits = 3, size = 20 }: { value: number; di
 
 // ── Smiley Button ───────────────────────────────────────────────────
 
-export type SmileyState = 'idle' | 'dead' | 'won';
+/** The full face set from the original: game faces + co-sign flow faces. */
+export type SmileyState = 'idle' | 'loading' | 'signing' | 'done' | 'error' | 'dead' | 'won';
 
-const FACES: Record<SmileyState, string> = { idle: '😊', dead: '💀', won: '😎' };
+const FACES: Record<SmileyState, string> = {
+	idle: '😊', loading: '😮', signing: '😬', done: '😎', error: '😵', dead: '💀', won: '😎',
+};
 
-export const SmileyButton = ({ state, onClick }: { state: SmileyState; onClick: () => void }) => (
+/**
+ * The smiley is the ACTION button (as the original, where it loads the vault
+ * share / starts the camera) — never a game reset. The caller supplies what
+ * it does right now via `title`.
+ */
+export const SmileyButton = ({ state, onClick, title }: { state: SmileyState; onClick: () => void; title: string }) => (
 	<button
 		type="button"
 		onClick={onClick}
-		title="New game"
-		aria-label="New game"
+		title={title}
+		aria-label={title}
 		style={{
 			width: 32, height: 32, fontSize: 18, lineHeight: '32px',
 			textAlign: 'center', padding: 0, fontFamily: 'sans-serif',

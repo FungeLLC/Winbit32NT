@@ -26,6 +26,24 @@ export const MINE_DENSITY = 0.12;
 export const minesFor = (rows: number, cols: number): number =>
 	Math.max(1, Math.round(rows * cols * MINE_DENSITY));
 
+/** A measured board: how many rows/cols/mines fit the game area. */
+export interface BoardDims {
+	rows: number;
+	cols: number;
+	mines: number;
+}
+
+/**
+ * Size a board to fill the available game area (the original's
+ * `measureGameArea`): floor-divide by the cell size with the original's
+ * minimums (8 columns, 6 rows, 5 mines at 12% density).
+ */
+export const boardDimsFor = (innerWidth: number, innerHeight: number, cellSize: number): BoardDims => {
+	const cols = Math.max(8, Math.floor(innerWidth / cellSize));
+	const rows = Math.max(6, Math.floor(innerHeight / cellSize));
+	return { rows, cols, mines: Math.max(5, Math.round(rows * cols * MINE_DENSITY)) };
+};
+
 /** Recount every safe cell's adjacent-mine number in place. */
 const recountAdjacents = (grid: MsGrid): void => {
 	const rows = grid.length;
